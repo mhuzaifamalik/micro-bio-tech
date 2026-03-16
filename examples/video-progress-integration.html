@@ -1,0 +1,217 @@
+<!-- Example integration for course-detail.ejs or any video page -->
+
+<!-- Include the video progress tracker script -->
+<script src="/js/videoProgress.js"></script>
+
+<script>
+    // Example usage in your video page
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize the video progress tracker
+        const tracker = new VideoProgressTracker();
+
+        // Get video element and course data
+        const videoElement = document.getElementById('main-video'); // Your video element ID
+        const courseId = '<%= courseId %>'; // From your EJS template
+        const videoId = '<%= currentVideoId %>'; // From your EJS template
+        const totalDuration = <%= videoDuration %>; // Video duration in seconds
+
+        // Initialize tracking when video metadata is loaded
+        videoElement.addEventListener('loadedmetadata', function () {
+            const actualDuration = Math.floor(videoElement.duration);
+            tracker.initializeTracking(courseId, videoId, actualDuration, videoElement);
+        });
+
+        // Display course progress on page load
+        displayCourseProgress();
+
+        // Function to display course progress
+        async function displayCourseProgress() {
+            const progressData = await tracker.getCourseProgress(courseId);
+            if (progressData) {
+                updateCourseProgressUI(progressData);
+            }
+        }
+
+        // Function to update course progress UI
+        function updateCourseProgressUI(progressData) {
+            const { courseProgress, videoProgress } = progressData;
+
+            // Update overall course progress
+            const progressBar = document.getElementById('course-progress-bar');
+            const progressText = document.getElementById('course-progress-text');
+
+            if (progressBar && courseProgress) {
+                progressBar.style.width = courseProgress.progressPercentage + '%';
+            }
+
+            if (progressText && courseProgress) {
+                progressText.textContent = `${courseProgress.completedVideos} of ${courseProgress.totalVideos} videos completed (${courseProgress.progressPercentage}%)`;
+            }
+
+            // Update individual video progress in the playlist
+            videoProgress.forEach(video => {
+                const videoItem = document.querySelector(`[data-video-id="${video.videoId}"]`);
+                if (videoItem) {
+                    const progressPercentage = Math.round((video.watchedDuration / video.totalDuration) * 100);
+
+                    // Add progress indicator
+                    let progressIndicator = videoItem.querySelector('.video-progress');
+                    if (!progressIndicator) {
+                        progressIndicator = document.createElement('div');
+                        progressIndicator.className = 'video-progress';
+                        videoItem.appendChild(progressIndicator);
+                    }
+
+                    progressIndicator.innerHTML = `
+                    <div class="mini-progress-bar">
+                        <div class="mini-progress-fill" style="width: ${progressPercentage}%"></div>
+                    </div>
+                    <span class="mini-progress-text">${progressPercentage}%</span>
+                `;
+
+                    // Mark as completed if applicable
+                    if (video.isCompleted) {
+                        videoItem.classList.add('completed');
+                    }
+                }
+            });
+        }
+
+        // Function to handle video switching in playlist
+        function switchVideo(newVideoId, newVideoUrl, newDuration) {
+            // Clean up current tracking
+            tracker.cleanup();
+
+            // Update video source
+            videoElement.src = newVideoUrl;
+
+            // Initialize tracking for new video
+            videoElement.addEventListener('loadedmetadata', function () {
+                tracker.initializeTracking(courseId, newVideoId, newDuration, videoElement);
+            }, { once: true });
+        }
+
+        // Expose functions globally for use in onclick handlers
+        window.switchVideo = switchVideo;
+        window.tracker = tracker;
+    });
+
+    // Example dashboard function to show all courses progress
+    async function loadDashboardProgress() {
+        if (window.tracker) {
+            const allProgress = await window.tracker.getAllCoursesProgress();
+            console.log('All courses progress:', allProgress);
+
+            // Update dashboard UI with progress data
+            allProgress.forEach(courseProgress => {
+                const courseCard = document.querySelector(`[data-course-id="${courseProgress.courseId}"]`);
+                if (courseCard) {
+                    const progressBar = courseCard.querySelector('.course-progress-bar');
+                    const progressText = courseCard.querySelector('.course-progress-text');
+
+                    if (progressBar) {
+                        progressBar.style.width = courseProgress.progressPercentage + '%';
+                    }
+
+                    if (progressText) {
+                        progressText.textContent = `${courseProgress.progressPercentage}% Complete`;
+                    }
+
+                    if (courseProgress.isCompleted) {
+                        courseCard.classList.add('course-completed');
+                    }
+                }
+            });
+        }
+    }
+</script>
+
+<style>
+    /* Additional CSS for video progress UI */
+    .course-progress-container {
+        margin: 20px 0;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 8px;
+    }
+
+    .course-progress-bar-container {
+        width: 100%;
+        height: 8px;
+        background: #ddd;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .course-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #4CAF50, #45a049);
+        transition: width 0.3s ease;
+    }
+
+    .course-progress-text {
+        font-size: 14px;
+        color: #666;
+    }
+
+    .video-playlist .video-item {
+        display: flex;
+        align-items: center;
+        padding: 10px;
+        border-bottom: 1px solid #eee;
+        cursor: pointer;
+        transition: background 0.2s ease;
+    }
+
+    .video-playlist .video-item:hover {
+        background: #f0f0f0;
+    }
+
+    .video-playlist .video-item.completed {
+        background: rgba(76, 175, 80, 0.1);
+    }
+
+    .video-progress {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .mini-progress-bar {
+        width: 40px;
+        height: 4px;
+        background: #ddd;
+        border-radius: 2px;
+        overflow: hidden;
+    }
+
+    .mini-progress-fill {
+        height: 100%;
+        background: #4CAF50;
+        transition: width 0.3s ease;
+    }
+
+    .mini-progress-text {
+        font-size: 11px;
+        color: #666;
+        min-width: 30px;
+    }
+
+    .course-completed {
+        border: 2px solid #4CAF50;
+    }
+
+    .course-completed::after {
+        content: "✓ Completed";
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #4CAF50;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+    }
+</style>

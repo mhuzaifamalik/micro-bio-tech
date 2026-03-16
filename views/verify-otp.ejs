@@ -1,0 +1,154 @@
+<%- include('layout/header', { 
+  metaTitle: " Microbiotech", 
+  metaDescription: "Microbiotech provides reliable pest control systems for food, cosmetic and pharma industries to ensure hygiene, safety and compliance." 
+}) %>
+<div class="auth-page py-lg-5 py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-12">
+                <div class="form-wrap py-3">
+                  <div class="row justify-content-center g-4">
+                    <div class="col-lg-6 col-12 panel">
+                      <form action="/api/auth/verify-otp" method="Post">
+                        <div class="form-content">
+                          <h4 class="theme-h4"><span>Verify </span>OTP <span></span></h4>
+                          <p style="margin-bottom: 20px; color: #666;">
+                            Please enter the 6-digit OTP sent to your email address.
+                            <br><small style="color: #999;">OTP expires in <span id="countdown">10:00</span> minutes.</small>
+                          </p>
+                          
+                          <!-- Display messages -->
+                          <% if (typeof error !== 'undefined' && error) { %>
+                            <div class="alert alert-danger" style="color: red; margin-bottom: 15px;">
+                              <%= error %>
+                            </div>
+                          <% } %>
+                          
+                          <% if (typeof message !== 'undefined' && message) { %>
+                            <div class="alert alert-success" style="color: green; margin-bottom: 15px;">
+                              <%= message %>
+                            </div>
+                          <% } %>
+
+                          <div class="row g-4">
+                            <div class="col-12">
+                              <div class="input-fields">
+                                <label>Email Address</label>
+                                <input name="email" type="email" placeholder="Email Address" 
+                                       value="<%= typeof email !== 'undefined' ? email : '' %>" readonly>
+                              </div>
+                            </div>
+                            <div class="col-12">
+                              <div class="input-fields">
+                                <label>Enter OTP</label>
+                                <input name="otp" type="text" placeholder="Enter 6-digit OTP" maxlength="6" required 
+                                       style="text-align: center; font-size: 24px; letter-spacing: 8px; font-weight: bold; padding: 15px;">
+                              </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="btn-wrapper">
+                                    <span>Remember password? <a href="/login">Sign In</a></span>
+                                    <button class="submit-btn" type="submit">Verify OTP</button>
+                                </div>
+                            </div>
+                            <div class="col-12 text-center">
+                                <p style="margin-top: 15px;">
+                                    Didn't receive OTP? 
+                                    <button type="button" id="resendOtpBtn" style="background: none; border: none; color: #007bff; text-decoration: underline; cursor: pointer;">
+                                        Resend OTP
+                                    </button>
+                                </p>
+                            </div>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-focus on OTP input and format input
+document.addEventListener('DOMContentLoaded', function() {
+    const otpInput = document.querySelector('input[name="otp"]');
+    const emailInput = document.querySelector('input[name="email"]');
+    const resendBtn = document.getElementById('resendOtpBtn');
+    const countdownSpan = document.getElementById('countdown');
+    
+    // Countdown timer (10 minutes)
+    let timeLeft = 10 * 60; // 10 minutes in seconds
+    
+    function updateCountdown() {
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        countdownSpan.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft <= 0) {
+            countdownSpan.textContent = 'Expired';
+            countdownSpan.style.color = 'red';
+            if (otpInput) {
+                otpInput.disabled = true;
+                otpInput.placeholder = 'OTP Expired - Please request new OTP';
+            }
+        } else {
+            timeLeft--;
+        }
+    }
+    
+    // Start countdown
+    updateCountdown();
+    const countdownInterval = setInterval(updateCountdown, 1000);
+    
+    if (otpInput) {
+        otpInput.focus();
+        
+        // Only allow numbers
+        otpInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // Auto-submit when 6 digits are entered
+        otpInput.addEventListener('input', function(e) {
+            if (this.value.length === 6) {
+                // Small delay to show the complete OTP
+                setTimeout(() => {
+                    this.form.submit();
+                }, 500);
+            }
+        });
+    }
+    
+    // Resend OTP functionality
+    if (resendBtn) {
+        resendBtn.addEventListener('click', function() {
+            if (emailInput && emailInput.value) {
+                // Create and submit a form for resending OTP
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '/api/auth/resend-otp';
+                
+                const emailField = document.createElement('input');
+                emailField.type = 'hidden';
+                emailField.name = 'email';
+                emailField.value = emailInput.value;
+                
+                form.appendChild(emailField);
+                document.body.appendChild(form);
+                
+                // Disable button temporarily
+                resendBtn.disabled = true;
+                resendBtn.textContent = 'Sending...';
+                
+                form.submit();
+            } else {
+                alert('Email is required to resend OTP');
+            }
+        });
+    }
+});
+</script>
+
+<%- include('layout/footer') %>

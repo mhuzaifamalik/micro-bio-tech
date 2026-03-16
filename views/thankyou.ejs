@@ -1,0 +1,25 @@
+<%- include('layout/header', { 
+  metaTitle: "Thank You | Microbiotech", 
+  metaDescription: "Thank you for contacting Microbiotech. We will get back to you shortly." 
+}) %>
+<style>
+    .thankyou-section a {
+  color: #000;
+  border: 2px solid #000;
+  padding: 10px 25px;
+  text-decoration: none;
+  border-radius: 30px;
+  transition: 0.3s;
+}
+</style>
+<main>
+  <section class="thankyou-section py-5 text-center">
+    <div class="container">
+      <h1 class="mb-3">Thank You!</h1>
+      <p class="mb-4">We appreciate your message. Our team will contact you shortly.</p>
+      <a href="/">Go Back to Home</a>
+    </div>
+  </section>
+</main>
+
+<%- include('layout/footer') %>

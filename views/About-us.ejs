@@ -1,0 +1,131 @@
+<% seoTags = `
+<link rel="alternate" href="https://microbiotech-online.com/about-us" hreflang="en-ca" />
+<link rel="alternate" hreflang="x-default" href="https://microbiotech-online.com/about-us"/>
+<link rel="canonical" href="https://microbiotech-online.com/about-us">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://microbiotech-online.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "About Us",
+      "item": "https://microbiotech-online.com/about-us"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "About Us",
+    "image": "https://microbiotech-online.com/images/logo.png",
+    "@id": "",
+    "url": "https://microbiotech-online.com/about-us",
+    "telephone": "514-586-8626",
+    "priceRange": "$$$",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "2350 Rue Wilfrid-Reid #310",
+        "addressLocality": "Saint-Laurent",
+        "addressRegion": "QC",
+        "postalCode": "H4R 0N4",
+        "addressCountry": "CA"
+    },
+    "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 45.518128,
+        "longitude": -73.711755
+    },
+    "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+        ],
+        "opens": "09:00",
+        "closes": "17:00"
+    },
+    "sameAs": [
+        "https://microbiotech-online.com/about-us",
+        "https://www.facebook.com/share/15Km9JcPGj/?mibextid=wwXIfr",
+        "https://www.instagram.com/microbiotech_inc?igsh=MTczN2VrdDZycHpsNA%3D%3D&utm_source=qr"
+    ]
+}
+</script>
+` %>
+<%- include('layout/header', { 
+  metaTitle: "Microbiotech Experts", 
+  metaDescription: "Advance your career with Microbiotech’s food manager training. Gain the knowledge to ensure compliance, safety and quality in every operation." 
+}) %>
+
+<main>
+    <section class="banner-to">
+        <div class="container">
+            <div class="row">
+                <div class="introvert">
+                    <h2 style="font-size:50px; text-transform: capitalize;">About Us</h2>
+                    <ul>
+                        <li>
+                            <a href="/">Home Page</a>
+                        </li>
+                        <li>
+                            /
+                        </li>
+                        <li>
+                            <a href="/About-us">About Us</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+
+
+
+    </section>
+
+
+
+
+
+
+
+
+        <section class="aboutus pt-8 pb-8">
+            <div class="container">
+              <div class="row">
+                <div class="col-md-12 col-lg-6">
+                  <div class="abt-txt wow slideInLeft" data-wow-duration="2s" data-wow-delay="0.2s" style="visibility: visible; animation-duration: 2s; animation-delay: 0.2s; animation-name: slideInLeft;">
+                    <!--<h2>About Our Company</h2>-->
+                    <p>Microbiotech offers services in Canada (Microbiotech Inc.) and United States (Microbiotech LLC). Our offices are located in Montreal and Orlando.</p>
+                    <p>Our mission is to assist industries cope with real and potential microbiological contamination problems.</p>
+                    <p>Our team of expert microbiologists offers its experience and know-how to help our clients integrate the principles of safety and quality in their operational processes.</p>
+                    <p>Our strength is our specialized one-stop shop service offering that provides a scientific approach based on our expertise in the field of microbiology.</p>
+                  </div>
+                </div>
+                <div class="col-md-12 col-lg-6">
+                  <div class="abt-img  wow slideInRight" data-wow-duration="2s" data-wow-delay="0.2s" style="visibility: visible; animation-duration: 2s; animation-delay: 0.2s; animation-name: slideInRight;">
+                    <img src="images/abt.png">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+</main>
+
+
+<%- include('layout/footer') %>

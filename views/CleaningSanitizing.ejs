@@ -1,0 +1,179 @@
+<% seoTags = `
+<!-- Hreflang -->
+<link rel="alternate" href="https://microbiotech-online.com/cleaning-sanitizing" hreflang="en-ca" /> 
+<link rel="alternate" hreflang="x-default" href="https://microbiotech-online.com/cleaning-sanitizing"/>
+
+<!-- Canonical -->
+<link rel="canonical" href="https://microbiotech-online.com/cleaning-sanitizing">
+
+<!-- Breadcrumb JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://microbiotech-online.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Cleaning & Sanitizing", "item": "https://microbiotech-online.com/cleaning-sanitizing" }
+  ]
+}
+</script>
+
+<!-- ProfessionalService JSON-LD -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Cleaning and Sanitizing Products",
+  "image": "https://microbiotech-online.com/images/logo.png",
+  "url": "https://microbiotech-online.com/cleaning-sanitizing",
+  "telephone": "514-586-8626",
+  "priceRange": "$$$",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "2350 Rue Wilfrid-Reid #310",
+    "addressLocality": "Saint-Laurent",
+    "addressRegion": "QC",
+    "postalCode": "H4R 0N4",
+    "addressCountry": "CA"
+  },
+  "geo": { "@type": "GeoCoordinates", "latitude": 45.518128, "longitude": -73.711755 },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"],
+    "opens": "09:00",
+    "closes": "17:00"
+  },
+  "sameAs": [
+    "https://microbiotech-online.com/cleaning-sanitizing",
+    "https://www.facebook.com/share/15Km9JcPGj/?mibextid=wwXIfr",
+    "https://www.instagram.com/microbiotech_inc?igsh=MTczN2VrdDZycHpsNA%3D%3D&utm_source=qr"
+  ]
+}
+</script>
+` %>
+
+<%- include('layout/header', { 
+  metaTitle: "Cleaning & Sanitizing Solutions | Microbiotech Experts", 
+  metaDescription: "Microbiotech offers expert cleaning and sanitizing products and solutions to help food, cosmetics, and pharmaceutical industries maintain hygiene and compliance." 
+}) %>
+
+<style>
+  /* Page-specific styles */
+  main {
+    font-family: 'Helvetica', 'Arial', sans-serif; /* Replace with your preferred font */
+    color: #ffffff; /* White text */
+  }
+
+  .banner-to {
+    background: #6f2c73  url('/images/banner-clean.jpg') center/cover no-repeat; /* example banner background */
+    padding: 80px 0;
+    text-align: center;
+  }
+
+  .banner-to h2 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: #ffffff;
+  }
+
+  .banner-to ul li a {
+    color: #ffffff;
+    text-decoration: none;
+  }
+
+  .banner-to ul li {
+    display: inline-block;
+    margin: 0 5px;
+    color: #ffffff;
+  }
+
+  .cleaning {
+    background: #6f2c73; /* Dark section background */
+    padding: 60px 0;
+  }
+
+  .clean-head h2 {
+    font-size: 2rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    color: #ffffff;
+  }
+
+  .clean-head p,
+  .clean-head ul.clean-deat li {
+    font-size: 25px;
+    line-height: 1.8;
+    font-family: "Outfit", sans-serif;
+    color: #ffffff;
+  }
+
+  .clean-head ul.clean-deat {
+    margin: 20px 0;
+    padding-left: 20px;
+  }
+
+  .clean-img img {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 768px) {
+    .banner-to h2 {
+      font-size: 2rem;
+    }
+    .clean-head h2 {
+      font-size: 1.5rem;
+    }
+  }
+</style>
+
+<main>
+
+  <!-- Banner Section -->
+  <section class="banner-to">
+    <div class="container">
+      <div class="row">
+        <div class="introvert">
+          <h2>Cleaning & Sanitizing Products</h2>
+          <ul>
+            <li><a href="/">Home Page</a></li>
+            <li>/</li>
+            <li><a href="/CleaningSanitizing">Cleaning & Sanitizing Products</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cleaning & Sanitizing Section -->
+  <section class="cleaning pt-8 pb-8">
+    <div class="container">
+      <div class="row align-items-center">
+        
+        <!-- Content Column -->
+        <div class="col-md-12 col-lg-6">
+          <div class="clean-head wow slideInLeft" data-wow-duration="2s" data-wow-delay="0.2s">
+            <!--<h2>Professional Cleaning & Sanitizing Solutions</h2>-->
+           <ul class="clean-deat">
+            <li>We Provide effective and approved chemicals: cleaning agents and alcohol sanitizers. </li>
+            <li>We provide a binder containing all cleaning and sanitizing product documentation required by food safety management systems.</li>
+            <li>We perform validations of cleaning and sanitizing procedures to ensure compliance.</li>
+          </ul>
+          </div>
+        </div>
+
+        <!-- Image Column -->
+        <div class="col-md-12 col-lg-6">
+          <div class="clean-img wow slideInRight" data-wow-duration="2s" data-wow-delay="0.2s">
+            <img src="images/clean.png" alt="Cleaning and Sanitizing Products" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<%- include('layout/footer') %>

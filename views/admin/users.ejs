@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title> Dashboard - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+  
+  <style>
+    .select-multiple.dropdown-toggle {
+      display: none !important;
+    }
+
+    /* Professional Table Styling */
+    .user-table {
+      border-collapse: separate;
+      border-spacing: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      background: white;
+      width: 100% !important;
+    }
+
+    .user-table thead th {
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 18px 12px;
+      border-bottom: 2px solid #e5e7eb;
+      color: #374151;
+      white-space: nowrap;
+    }
+
+    .user-table tbody td {
+      padding: 16px 12px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: middle;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .user-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .user-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* User Info Column */
+    .user-info {
+      min-width: 180px;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: #1f2937;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .user-email {
+      color: #6b7280;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .user-phone {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    /* Address Column */
+    .user-address {
+      max-width: 150px;
+      font-size: 12px;
+      line-height: 1.3;
+      color: #6b7280;
+    }
+
+    /* Company Column */
+    .company-name {
+      font-weight: 500;
+      color: #374151;
+      font-size: 13px;
+    }
+
+    /* Completed Courses Column */
+    .completed-courses {
+      max-width: 200px;
+      min-width: 150px;
+    }
+
+    .completed-courses-wrapper {
+      max-height: 120px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 5px;
+    }
+
+    .completed-courses-wrapper::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .completed-courses-wrapper::-webkit-scrollbar-track {
+      background: #f1f1f1;
+      border-radius: 4px;
+    }
+
+    .completed-courses-wrapper::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 4px;
+    }
+
+    .completed-badge {
+      display: block;
+      background: #d1fae5;
+      color: #065f46;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .completed-badge:hover {
+      background: #a7f3d0;
+    }
+
+    .completed-badge.expanded {
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .no-completed {
+      color: #9ca3af;
+      font-size: 11px;
+      font-style: italic;
+    }
+
+    .completed-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #10b981;
+      color: white;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    /* Progress Button */
+    .progress-btn {
+      background: #6F2C73;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .progress-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .no-progress {
+      color: #9ca3af;
+      font-size: 11px;
+      font-style: italic;
+    }
+
+    /* Courses Select */
+    .select-custom {
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 12px;
+      background-color: white;
+      min-width: 150px;
+      max-width: 180px;
+    }
+
+    .select-custom:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-apply {
+      background: #10b981;
+      border: none;
+      color: white;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-apply:hover {
+      background: #059669;
+    }
+
+    .btn-delete {
+      background: #ef4444;
+      border: none;
+      color: white;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-delete:hover {
+      background: #dc2626;
+    }
+
+    /* Progress Modal Styling */
+    .progress-modal .modal-content {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+    }
+
+    .progress-modal .modal-header {
+      background: #6F2C73;
+      color: white;
+      border-radius: 16px 16px 0 0;
+      border: none;
+      padding: 24px 30px;
+    }
+
+    .progress-modal .modal-title {
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .progress-modal .btn-close {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      color: #fff;
+      opacity: 1;
+    }
+
+    .progress-modal .modal-body {
+      padding: 30px;
+      max-height: 70vh;
+      overflow-y: auto;
+    }
+
+    .progress-card {
+      background: #f8fafc;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .progress-card.completed {
+      background: #d1fae5;
+      border-color: #10b981;
+    }
+
+    .course-title {
+      font-weight: 600;
+      font-size: 16px;
+      color: #1f2937;
+      margin-bottom: 12px;
+    }
+
+    .progress-bar-container {
+      background: #e5e7eb;
+      border-radius: 10px;
+      height: 8px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+      border-radius: 10px;
+      transition: width 0.8s ease;
+    }
+
+    .progress-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .progress-percentage {
+      font-weight: 600;
+      color: #10b981;
+    }
+
+    .progress-percentage.completed {
+      color: #065f46;
+    }
+
+    .progress-videos {
+      color: #6b7280;
+    }
+
+    .enrollment-date {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .no-progress-modal {
+      text-align: center;
+      color: #6b7280;
+      font-style: italic;
+      padding: 40px 20px;
+    }
+
+    /* Dashboard Card */
+    .dashboard-card {
+      background: white;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .dashboard-header {
+      margin-bottom: 25px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .dashboard-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1f2937;
+      margin: 0;
+    }
+
+    .dashboard-subtitle {
+      color: #6b7280;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+    
+    .choices__list--multiple .choices__item{
+        font-size: 11px;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card mt-3">
+          <div class="dashboard-header">
+            <h5 class="dashboard-title">User Management</h5>
+            <p class="dashboard-subtitle">Manage all users, their courses, and track progress</p>
+          </div>
+          
+          <table class="table user-table" style="width:100%">
+            <thead>
+              <tr>
+                <th>User Info</th>
+                <th>Address</th>
+                <th>Company</th>
+                <th>Completed Courses</th>
+                <th>Progress</th>
+                <th>Enrolled Courses</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% users.forEach((user) => { %>
+              <tr>
+                <td class="user-info">
+                  <div class="user-name"><%- user.firstName %> <%- user.lastName %></div>
+                  <div class="user-email"><%- user.email %></div>
+                  <div class="user-phone"><%- user.phone || 'N/A' %></div>
+                </td>
+                <td>
+                  <div class="user-address">
+                    <%- user.address %><br/>
+                    <%- user.state %>, <%- user.country %>
+                  </div>
+                </td>
+                <td>
+                  <div class="company-name"><%- user.company || 'N/A' %></div>
+                </td>
+                <td class="completed-courses">
+                  <% 
+                  const completedCourses = user.courseProgress ? user.courseProgress.filter(progress => {
+                    const percentage = Math.floor((progress.completedVideos / progress.totalVideos) * 100);
+                    return percentage === 100;
+                  }) : [];
+                  %>
+                  <% if (completedCourses.length > 0) { %>
+                    <div class="completed-count"><%- completedCourses.length %></div>
+                    <div class="completed-courses-wrapper">
+                      <% completedCourses.forEach((progress) => { %>
+                        <div class="completed-badge" onclick="this.classList.toggle('expanded')" title="Click to expand/collapse">
+                          <%- progress.courseId.title %> - <%- progress.courseId.language %>
+                        </div>
+                      <% }) %>
+                    </div>
+                  <% } else { %>
+                    <span class="no-completed">None</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (user.courseProgress && user.courseProgress.length > 0) { %>
+                  <% 
+                  let totalAverage = 0;
+                  let totalCourses = user.courseProgress.length;
+                  user.courseProgress.forEach((progress, pIndex) => {
+                    const average = Math.floor((progress.completedVideos / progress.totalVideos) * 100);
+                    totalAverage += average;
+                  })
+                  totalAverage = Math.floor(totalAverage / totalCourses);
+                  %>
+                    <p>Total Average: <%= totalAverage %>%</p>
+                    <button class="progress-btn" onclick="showProgressModal('<%- user._id %>', '<%- user.firstName %> <%- user.lastName %>')">
+                      View Progress
+                    </button>
+                  <% } else { %>
+                    <span class="no-progress">No progress</span>
+                  <% } %>
+                </td>
+                <td>
+                  <select class="select-custom select-courses" name="courses" multiple data-user-id="<%- user._id %>">
+                    <% courses.forEach((course) => { %>
+                      <option value="<%- course._id %>" <%- user.purchasedCourses.find(c => c.course._id.toString() === course._id.toString()) ? 'selected' : '' %>>
+                        <%- course.title %> 
+                      </option>
+                    <% }) %>
+                  </select>
+                </td>
+                <td>
+                  <div class="action-buttons">
+                    <form action="/api/auth/enroll-course" method="POST" class="enroll-form" style="display: inline;">
+                      <input type="hidden" name="user" value="<%- user._id %>">
+                      <input type="hidden" name="courses" class="courses-input" value='<%- JSON.stringify(user.purchasedCourses.map(c => c.course._id)) %>'>
+                      <button class="btn-apply" type="submit">Apply</button>
+                    </form>
+                    <form action="/api/auth/delete-profile" method="POST" onsubmit="return confirm('Are you sure you want to delete this user?');" style="display: inline;">
+                      <input type="hidden" name="userId" value="<%- user._id %>">
+                      <button class="btn-delete" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Progress Modal -->
+  <div class="modal fade progress-modal" id="progressModal" tabindex="-1" aria-labelledby="progressModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="progressModalLabel">Course Progress Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">x</button>
+        </div>
+        <div class="modal-body" id="progressModalBody">
+          <!-- Progress content will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Existing Enroll Course Modal -->
+  <div class="modal fade" id="enrollCourseModal" tabindex="-1" aria-labelledby="enrollCourseModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 600px;">
+      <div class="modal-content" style="border-radius: 16px;">
+        <form action="/api/auth/enroll-course" method="POST" id="enrollCourseForm">
+          <div class="modal-header" style="background: #6F2C73; color: white; border-radius: 16px 16px 0 0;">
+            <h5 class="modal-title" id="enrollCourseModalLabel">Enroll Course</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="background: rgba(255, 255, 255, 0.2); border-radius: 50%;">x</button>
+          </div>
+          <div class="modal-body" style="padding: 30px;">
+            <div class="card-inner">
+              <input type="hidden" id="userId" name="user" value="">
+              <div class="row g-4">
+                <div class="col-12">
+                  <div class="input-field">
+                    <h6 class="card-inner-h6">User</h6>
+                    <input type="text" id="enrollUserName" readonly style="background: #f8fafc; border: 2px solid #e5e7eb; border-radius: 8px; padding: 12px; width: 100%;">
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="input-field">
+                    <h6 class="card-inner-h6">Select Course</h6>
+                    <select name="course" required style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 12px; width: 100%;">
+                      <% courses.forEach((course) => { %>
+                      <option value="<%- course._id %>"><%- course.title %></option>
+                      <% }) %>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="input-field">
+                    <h6 class="card-inner-h6">Purchase Date</h6>
+                    <input type="date" name="purchaseDate" value="<%- new Date().toISOString().split('T')[0] %>" required style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 12px; width: 100%;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid #e5e7eb; padding: 20px 30px;">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 8px; padding: 12px 24px;">Close</button>
+            <button type="submit" class="btn btn-primary" style="background: #6F2C73; border: none; border-radius: 8px; padding: 12px 24px;">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+
+  <script>
+    // Store user data for progress modal
+    const userData = {
+      <% users.forEach((user, index) => { %>
+        '<%- user._id %>': {
+          name: '<%- user.firstName %> <%- user.lastName %>',
+          progress: [
+            <% if (user.courseProgress) { %>
+              <% user.courseProgress.forEach((progress, pIndex) => { %>
+                {
+                  courseTitle: '<%- progress.courseId.title %> - <%- progress.courseId.language %>',
+                  completedVideos: <%- progress.completedVideos %>,
+                  totalVideos: <%- progress.totalVideos %>,
+                  percentage: <%- Math.floor((progress.completedVideos / progress.totalVideos) * 100) %>,
+                  enrolledAt: '<%-  user.videoProgress.find(c => c.courseId._id.toString() === progress.courseId._id.toString())?.startedAt || null %>'
+                }<%= pIndex < user.courseProgress.length - 1 ? ',' : '' %>
+              <% }) %>
+            <% } %>
+          ]
+        }<%= index < users.length - 1 ? ',' : '' %>
+      <% }) %>
+    };
+
+    // Handle course selection changes
+    $(document).ready(function() {
+      $('.select-courses').on('change', function() {
+        const selectedValues = $(this).val() || [];
+        $(this).closest('tr').find('.courses-input').val(JSON.stringify(selectedValues));
+      });
+    });
+
+    function showProgressModal(userId, userName) {
+      const user = userData[userId];
+      if (!user || !user.progress.length) {
+        document.getElementById('progressModalBody').innerHTML = '<div class="no-progress-modal">No progress data available for this user</div>';
+      } else {
+        let progressHTML = '';
+        user.progress.forEach(progress => {
+          const isCompleted = progress.percentage === 100;
+          let enrollDate = 'not started yet';
+          if(progress.enrolledAt){
+            enrollDate = new Date(progress.enrolledAt).toLocaleString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+          }
+          progressHTML += `
+            <div class="progress-card ${isCompleted ? 'completed' : ''}">
+              <div class="course-title">${progress.courseTitle} ${isCompleted ? '✓' : ''}</div>
+              <div class="progress-bar-container">
+                <div class="progress-bar" style="width: ${progress.percentage}%"></div>
+              </div>
+              <div class="progress-stats">
+                <div class="progress-videos">${progress.completedVideos} of ${progress.totalVideos} videos completed</div>
+                <div class="progress-percentage ${isCompleted ? 'completed' : ''}">${progress.percentage}%</div>
+              </div>
+              <div class="enrollment-date">
+                <i class="fas fa-calendar-alt"></i>
+                Started on: ${enrollDate}
+              </div>
+            </div>
+          `;
+        });
+        document.getElementById('progressModalBody').innerHTML = progressHTML;
+      }
+
+      document.getElementById('progressModalLabel').innerHTML = `Course Progress - ${userName}`;
+      const modal = new bootstrap.Modal(document.getElementById('progressModal'));
+      modal.show();
+    }
+
+    $(".enroll-course").click(function() {
+      const user = $(this).data('user');
+      if (user) {
+        $("#enrollCourseModal #enrollUserName").val(`${user.firstName} ${user.lastName}`);
+        $("#enrollCourseModal #userId").val(user._id);
+      }
+    });
+  </script>
+</body>
+</html>

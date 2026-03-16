@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard  - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card">
+          <h5 id="top-heading" class="theme-h5">Edit Model</h5>
+          <% if(error) { %>
+          <% } else { %>
+          <form action="/api/model/edit" class="product-upload-form" method="POST" enctype='multipart/form-data'>
+            <input type="hidden" name="modelId" value="<%- model.id %>">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Upload Banner Image (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="bannerImage" value='<%= JSON.stringify({id: model.banner_id, file_name: model.banner_name , file_path: model.banner_path }) %>' class="d-none thumbnail-upload" type="hidden" id="product-banner">
+                    <button type="button" onclick="mediaLibrary(`[name='bannerImage']`,`image`,true)"><img class="img-fluid" src="<%- model.banner_path %>/<%- model.banner_name %>"></button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Upload Thumbnail (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="thumbnail" class="d-none thumbnail-upload" type="hidden" id="product-banner"  value='<%= JSON.stringify({id: model.banner_id, file_name: model.banner_name , file_path: model.banner_path }) %>'>
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`[name="thumbnail"]`,`image`,false)'>
+                      <img class="img-fluid" src="<%- model.thumbnail_path %>/<%- model.thumbnail_name %>">
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Model</h6>
+                        <input name="model" type="text" value="<%- model.model %>" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Title</h6>
+                        <input name="title" type="text" value="<%- model.title %>" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <input class="inp-val" type="hidden"  value='<%= model.specification %>' name="specification">
+                        <h6 class="card-inner-h6">Specification <a class="add-btn" href="javascript:;"><i class="fa-solid fa-plus"></i></a></h6>
+                        <ul class="sortable" id="specification">
+                          <% JSON.parse(model.specification).forEach(item => { %>
+                          <li>
+                            <input onpaste="onPasteHandler" placeholder="Enter Details" name="specification-val" onchange="handleMultipleValues(this)" value="<%- item %>" required>
+                            <button class="delete-item" title="Delete Item" onclick="removeItem(this)"><i class="fa-solid fa-trash"></i></button>
+                          </li>
+                          <% }) %>
+                        </ul>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <input class="inp-val" type="hidden" value='<%= model.standardEquipments %>' name="standardEquipments">
+                        <h6 class="card-inner-h6">Standard Equipments <a class="add-btn" href="javascript:;"><i class="fa-solid fa-plus"></i></a></h6>
+                        <ul class="sortable" id="standardEquipments">
+                          <% JSON.parse(model.standardEquipments).forEach(item => { %>
+                            <li>
+                              <input onpaste="onPasteHandler" placeholder="Enter Details" name="specification-val" onchange="handleMultipleValues(this)" value="<%- item %>" required>
+                              <button class="delete-item" title="Delete Item" onclick="removeItem(this)"><i class="fa-solid fa-trash"></i></button>
+                            </li>
+                            <% }) %>
+                        </ul>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Price</h6>
+                        <input name="price" value="<%- model.price %>" type="number">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Stock</h6>
+                        <input value="<%- model.stock %>" name="stock" type="number">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Owner Manual (PDF File)</h6>
+                        <input name="userManual" class="form-control" type="file" accept="application/pdf">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <h6 class="card-inner-h6">Model Sections</h6>
+                      <div id="model-sections-preview" class="row g-4">
+                        <% modelSections.forEach(item => { %>
+                        <div class="col-12">
+                          <div class="card-inner html-preview">
+                            <div class="row g-4">
+                              <div class="col-lg-6 col-12">
+                                <div class="item-data">
+                                  <h6 class="card-inner-h6">Title</h6>
+                                  <p class="text-value"><%- item.title %></p>
+                                </div>
+                                <div class="item-data">
+                                  <h6 class="card-inner-h6">Subtitle</h6>
+                                  <p class="text-value"><%- item.subtitle %></p>
+                                </div>
+                                <div class="item-data">
+                                  <h6 class="card-inner-h6">Additional Text</h6>
+                                  <p class="text-value"><%- item.additionalText %></p>
+                                </div>
+                                <div class="item-data">
+                                  <h6 class="card-inner-h6">Price</h6>
+                                  <p class="text-value">$<%- item.price %></p>
+                                </div>
+                                <div class="item-data">
+                                  <h6 class="card-inner-h6">Description</h6>
+                                  <%- item.description %>
+                                </div>
+                              </div>
+                              <div class="col-lg-6 col-12">
+                                <div class="item-data">
+                                  <h6 class="card-inner-h6">Image</h6>
+                                  <img class="img-fluid" src="<%- item.imagePath %>/<%- item.imageName %>" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <% }) %>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <textarea name="modelSections" style="display: none;"><%- JSON.stringify(modelSections) %></textarea>
+                      <button class="full-with-btn" type="button" data-bs-toggle="modal" data-bs-target="#modelSectionModal">
+                        <span class="icon"><i class="fa-solid fa-memo-pad"></i></span>
+                        <p class="theme-p">Add Section to Model Page</p>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Update</button>
+          </form>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+  <!-- <script type="importmap">
+    {
+        "imports": {
+            "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.1.1/ckeditor5.js",
+            "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.1.1/"
+        }
+    }
+  </script>
+  <script type="module">
+    import {
+      ClassicEditor,
+      Essentials,
+      Heading,
+      Paragraph,
+      Bold,
+      Italic,
+      List,
+      Link,
+      AutoLink,
+      Font
+    } from 'ckeditor5';
+    ClassicEditor
+      .create(document.querySelector(`[name="specification"]`), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Heading, Paragraph, Link, AutoLink, Font, List],
+        toolbar: [
+          'undo', 'redo', '|', 'heading', 'bulletedList', 'numberedList', '|', 'fontColor', '|', 'link'
+        ],
+        initialData: ``,
+        heading: {
+          options: [{
+              model: 'headingFancy3',
+              view: {
+                name: 'h3',
+                classes: 'theme-h3'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading3',
+              converterPriority: 'high'
+            },
+            {
+              model: 'headingFancy4',
+              view: {
+                name: 'h4',
+                classes: 'theme-h4'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading4',
+              converterPriority: 'high'
+            },
+            {
+              model: 'headingFancy5',
+              view: {
+                name: 'h5',
+                classes: 'theme-h5'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading5',
+              converterPriority: 'high'
+            },
+            {
+              model: 'headingFancy6',
+              view: {
+                name: 'h6',
+                classes: 'theme-h6'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading4',
+              converterPriority: 'high'
+            },
+            {
+              model: 'paragraphFancy',
+              view: {
+                name: 'p',
+                classes: 'theme-p'
+              },
+              title: 'Paragraph',
+              class: 'ck-heading_heading2',
+              converterPriority: 'high'
+            }
+          ]
+        }
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $('[name="specification"]').val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+    ClassicEditor
+      .create(document.querySelector(`[name="standardEquipments"]`), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Heading, Paragraph, Link, AutoLink, Font, List],
+        toolbar: [
+          'undo', 'redo', '|', 'heading', 'bulletedList', 'numberedList', '|', 'fontColor', '|', 'link'
+        ],
+        initialData: ``,
+        heading: {
+          options: [{
+              model: 'headingFancy3',
+              view: {
+                name: 'h3',
+                classes: 'theme-h3'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading3',
+              converterPriority: 'high'
+            },
+            {
+              model: 'headingFancy4',
+              view: {
+                name: 'h4',
+                classes: 'theme-h4'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading4',
+              converterPriority: 'high'
+            },
+            {
+              model: 'headingFancy5',
+              view: {
+                name: 'h5',
+                classes: 'theme-h5'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading5',
+              converterPriority: 'high'
+            },
+            {
+              model: 'headingFancy6',
+              view: {
+                name: 'h6',
+                classes: 'theme-h6'
+              },
+              title: 'Heading',
+              class: 'ck-heading_heading4',
+              converterPriority: 'high'
+            },
+            {
+              model: 'paragraphFancy',
+              view: {
+                name: 'p',
+                classes: 'theme-p'
+              },
+              title: 'Paragraph',
+              class: 'ck-heading_heading2',
+              converterPriority: 'high'
+            }
+          ]
+        }
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $('[name="standardEquipments"]').val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  </script> -->
+  <script>
+    $(".add-btn").click(function() {
+      const wrapper = $(this).parents('.input-field')
+      const inpElem = $(wrapper).find('.inp-val')
+      const field = $(inpElem).attr('name')
+      $(wrapper).find('ul').append(`<li><input onpaste="onPasteHandler(event)" placeholder="Enter Details" name="${field}-val" onchange="handleMultipleValues(this)" required /><button class="delete-item" title="Delete Item" onclick="removeItem(this)"><i class="fa-solid fa-trash"></i></button></li>`)
+      $(wrapper).find('.empty-message').hide()
+    })
+    const removeItem = (elem) => {
+      if ($(elem).parent().siblings().length == 0) {
+        const wrapper = $(elem).parents('.input-field')
+        $(wrapper).find('.empty-message').show()
+      }
+      $(elem).parents('li').remove()
+      handleMultipleValues(elem)
+    }
+    const handleMultipleValues = (elem) => {
+      const wrapper = $(elem).parents('.input-field')
+      const targetInput = $(wrapper).find('.inp-val')
+      let array = []
+      $(wrapper).find('ul li input').each((ind, input) => {
+        array.push($(input).val())
+      })
+      $(targetInput).val(JSON.stringify(array))
+    }
+
+    $(".sortable").sortable({
+      beforeStop: function(ev, ui) {
+        const elem = $(ev.target)
+        handleMultipleValues(elem)
+      }
+    });
+
+    function onPasteHandler(event) {
+      event.preventDefault()
+      let elem = $(event.target)
+      const field = $(elem).attr('name')
+      // Get the pasted text from the clipboard data
+      const pastedText = event.clipboardData.getData('text').replace(/[\r\t]+/g, '');
+      const lines = pastedText.split('\n')
+      lines.forEach((item, ind) => {
+        if(item){
+          if (ind == 0) {
+            $(elem).val(item)
+            elem = $(elem).parent()
+          } else {
+            const li = document.createElement('li')
+            $(li).html(`<input onpaste="onPasteHandler(event)" placeholder="Enter Details" name="${field}" onchange="handleMultipleValues(this)" value="${item}" required /><button class="delete-item" title="Delete Item" onclick="removeItem(this)"><i class="fa-solid fa-trash"></i></button>`)
+            $(li).insertAfter($(elem))
+            elem = $(elem).next()
+          }
+        }
+      })
+      handleMultipleValues(elem)
+    }
+  </script>
+</body>
+
+</html>

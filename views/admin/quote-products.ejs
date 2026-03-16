@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Quote Products - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h3 class="theme-h3 m-0">Quote Products</h3>
+        </div>
+        <div class="dashboard-card">
+          <h5 id="top-heading" class="theme-h5">Add Quote Product</h5>
+          <form action="/api/quoteproduct/new" class="product-upload-form" method="POST">
+            <div class="row g-4">
+              <div class="col-lg-6 col-12 panel">
+                <div class="card-inner h-100">
+                  <h6 class="card-inner-h6">Upload Thumbnail (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="image" class="d-none thumbnail-upload" type="hidden" id="product-image">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`#product-image`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-12 panel">
+                <div class="card-inner h-100">
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Title</h6>
+                        <input name="title" type="text" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Description (Optional)</h6>
+                        <textarea name="description"></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Add Quote Product</button>
+          </form>
+        </div>
+        <div class="dashboard-card mt-3">
+          <h5 class="theme-h5">Quote Products</h5>
+          <div class="card-inner">
+            <table class="table dashboard-table product-table">
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Title</th>
+                  <th>Description</th>
+                  <th>Image</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% quoteProducts.forEach(item => { %>
+                  <tr>
+                    <td><%- item.id %></td>
+                    <td><%- item.title %></td>
+                    <td><%- item.description %></td>
+                    <td><%- item.image ? `<img style="width: 150px;" class="img-fluid" src="/${item.mediaPath}/${item.mediaName}" />` : '' %></td>
+                    <td>
+                    <a class="modify-item" href="/admin/edit-quote-product/<%= item.id %>" title="Edit Color"><i class="fa-solid fa-pen-to-square"></i></a>
+                    <form class="dangerous-form" data-warning="Do You want to Delete Brand <%- item.name %>" action="/api/brand/delete" method="post">
+                      <input type="hidden" name="id" value="<%= item.id %>">
+                      <button class="delete-item" title="Delete Color"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+  <script type="importmap">
+    {
+        "imports": {
+            "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.1.1/ckeditor5.js",
+            "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.1.1/"
+        }
+    }
+  </script>
+  <script type="module">
+    import {
+      ClassicEditor,
+      Paragraph,
+      Essentials,
+      List,
+      Font,
+      Link,
+      AutoLink
+    } from 'ckeditor5';
+    ClassicEditor
+      .create(document.querySelector('[name="description"]'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: ``,
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`[name="description"]`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  </script>
+</body>
+
+</html>

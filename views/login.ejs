@@ -1,0 +1,124 @@
+<%- include('layout/header', { 
+  metaTitle: "Login | Microbiotech", 
+  metaDescription: "Login to access your Microbiotech account." 
+}) %>
+<div class="auth-page py-lg-5 py-4">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-12">
+        <h2 class="theme-h2 text-center">Log In</h2>
+        <div class="form-wrap py-3">
+          <div class="row justify-content-center g-4">
+            <div class="col-lg-6 col-12 panel">
+              <form
+                id="loginForm"
+                action="/api/auth/login"
+                method="POST"
+                novalidate
+              >
+                <div class="form-content">
+                  <h4 class="theme-h4">
+                    <span>Fill</span> Out The <span>Details</span>
+                  </h4>
+                  <span class="d-block mb-3">
+                    Don't have an Account?
+                    <a href="/register">Register</a>
+                  </span>
+
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label>Enter Your Email Address</label>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          placeholder="Email Address"
+                          required
+                        />
+                        <small class="error-text text-danger"></small>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label>Enter Your Password</label>
+                        <input
+                          id="password"
+                          name="password"
+                          type="password"
+                          placeholder="Password"
+                          required
+                        />
+                        <small class="error-text text-danger"></small>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div
+                        class="btn-wrapper d-flex justify-content-between align-items-center"
+                      >
+                        <span>
+                          Forgot Password?
+                          <a href="/forgot-password">Reset Now!</a>
+                        </span>
+                        <button class="submit-btn" type="submit">Log In</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Validation on submit
+  document.getElementById("loginForm").addEventListener("submit", function (e) {
+    const email = document.getElementById("email");
+    const password = document.getElementById("password");
+    const emailError = email.nextElementSibling;
+    const passError = password.nextElementSibling;
+
+    let valid = true;
+
+    // Reset errors
+    emailError.textContent = "";
+    passError.textContent = "";
+
+    // Validate email
+    if (!email.value.trim()) {
+      emailError.textContent = "Email is required.";
+      valid = false;
+    }
+
+    // Validate password
+    if (!password.value.trim()) {
+      passError.textContent = "Password is required.";
+      valid = false;
+    } else if (password.value.trim().length < 6) {
+      passError.textContent = "Password must be at least 6 characters.";
+      valid = false;
+    }
+
+    if (!valid) {
+      e.preventDefault(); // stop form submission
+    }
+  });
+
+  // Show backend error (from URL)
+  const params = new URLSearchParams(window.location.search);
+  const errorMessage = params.get("error");
+  if (errorMessage) {
+    const passError = document.querySelector("#password + .error-text");
+    if (passError) {
+      passError.textContent = decodeURIComponent(errorMessage);
+    }
+  }
+</script>
+
+<%- include('layout/footer') %>

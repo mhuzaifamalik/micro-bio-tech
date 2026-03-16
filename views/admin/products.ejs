@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Products - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card">
+          <div class="card-head">
+            <h5 class="theme-h5">Products</h5>
+            <a class="add-new-btn" href="/admin/new-product">Add New
+              <i class="fa-solid fa-plus"></i>
+            </a>
+          </div>
+          <div class="card-inner mb-3">
+            <form>
+              <div class="row g-4 mb-3">
+                <div class="col-lg-3 col-12">
+                  <div class="input-field">
+                    <input placeholder="Search..." type="text" name="search" value="<%- search %>">
+                  </div>
+                </div>
+                <div class="col-lg-3 col-12">
+                  <button class="add-new-btn" type="submit">Search</button>
+                </div>
+              </div>
+              <input type="hidden" name="page" value="<%- currentPage %>">
+              <div class="row g-4 mb-3">
+                <div class="col-lg-3 col-12">
+                  <div class="input-field">
+                    <select name="limit">
+                      <option value="10" <%- limit == 10 ? 'selected' : '' %>>Display 10 Products</option>
+                      <option value="15" <%- limit == 15 ? 'selected' : '' %>>Display 15 Products</option>
+                      <option value="20" <%- limit == 20 ? 'selected' : '' %>>Display 20 Products</option>
+                      <option value="30" <%- limit == 30 ? 'selected' : '' %>>Display 30 Products</option>
+                      <option value="50" <%- limit == 50 ? 'selected' : '' %>>Display 50 Products</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-lg-3 col-12">
+                  <button class="add-new-btn" type="submit">Apply</button>
+                </div>
+              </div>
+            </form>
+            <p class="theme-p">Displaying <%- products.length %> out of <%- totalProducts %> products</p>
+          </div>
+          <div class="card-inner">
+            <table class="table dashboard-table">
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Media</th>
+                  <th>Name</th>
+                  <th>Brand</th>
+                  <th>Category</th>
+                  <th>Price</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% products.forEach(item => { %>
+                <tr>
+                  <td><%- item.id %></td>
+                  <td><%- item.media_path ? `<img style="width: 150px; height: 150px; object-fit: contain;" class="img-fluid" src="/${item.media_path}/${item.media_name}" />` : '' %></td>
+                  <td><%- item.name %></td>
+                  <td><%- item.brand_name %></td>
+                  <td><%- item.category_name %></td>
+                  <td><span class="price">$<%- item.price.toFixed(2) %></span></td>
+                  <td></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+            <% let pageCount = Math.ceil(totalProducts / limit); %>
+            <% if (pageCount > 1) { %>
+            <ul class="pagination">
+              <% let dotsExist = false; %>
+            
+              <% for (let i = 1; i <= pageCount; i++) { %>
+                <% if (i <= 3 || i === pageCount || Math.abs(i - currentPage) <= 2) { %>
+                  <% dotsExist = false; %>
+                  <li>
+                    <a class="page-link<%= i == currentPage ? ' active' : '' %>" href="?page=<%- i %>&limit=<%- limit %>">
+                      <%- i %>
+                    </a>
+                  </li>
+                <% } else if (!dotsExist) { %>
+                  <% dotsExist = true; %>
+                  <li><i class="fa-solid fa-ellipsis"></i></li>
+                <% } %>
+              <% } %>
+            </ul>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+</body>
+
+</html>

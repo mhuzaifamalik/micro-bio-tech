@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card">
+          <h5 id="top-heading" class="theme-h5">Add Product</h5>
+          <form action="/api/product/new" class="product-upload-form" method="POST">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Upload Product Image (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="productMedia" class="d-none thumbnail-upload" type="hidden" id="product-banner">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`[name="productMedia"]`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Name</h6>
+                        <input name="name" type="text" value="" required>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">SKU (Optional)</h6>
+                        <input name="sku" type="text" placeholder=''>
+                      </div>
+                    </div>
+                    <div class="col-6">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Ribbon (Optional)</h6>
+                        <input name="ribbon" type="text" placeholder='"New Arrival" or "Sale"'>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Description (Optional)</h6>
+                        <textarea name="description"></textarea>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Categories</h6>
+                        <input type="hidden" name="categories">
+                        <select data-name="categories" multiple>
+                          <% categories.forEach((item) => { %>
+                          <option value="<%- item.id %>"><%- item.name %></option>
+                          <% }) %>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Product Options</h6>
+                        <input type="hidden" name="options">
+                        <select data-name="options" multiple>
+                          <% 
+                          let currentOption; 
+                          productOption.forEach((item, index) => { 
+                          %>
+                          <% if (currentOption !== item.typeName) { 
+                              if (index !== 0) { 
+                                %> </optgroup> <% 
+                              } 
+                              currentOption = item.typeName; 
+                              %>
+                          <optgroup label="<%- currentOption %>">
+                            <% } %>
+                            <option value="<%- item.id %>"><%- item.value %></option>
+                            <% }); %>
+                          </optgroup>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Price</h6>
+                        <input name="price" type="number" step="0.01" min="0" required>
+                      </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Cost (Optional)</h6>
+                        <input name="cost" type="number" step="0.01">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Stock</h6>
+                        <input name="stock" type="number" step="1">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Product Attributes</h6>
+                  <input type="hidden" name="productAttributes">
+                  <div class="row g-4" id="product-attributes">
+                    <div class="col-12">
+                      <p class="theme-p">Select Product Option to create Attributes</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Add Model</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/model-section-modal') %>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+  <script type="importmap">
+    {
+        "imports": {
+            "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.1.1/ckeditor5.js",
+            "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.1.1/"
+        }
+    }
+  </script>
+  <script type="module">
+    import {
+      ClassicEditor,
+      Paragraph,
+      Essentials,
+      List,
+      Font,
+      Link,
+      AutoLink
+    } from 'ckeditor5';
+    ClassicEditor
+      .create(document.querySelector('[name="description"]'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: ``,
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`[name="description"]`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  </script>
+  <script>
+    const productOptions = JSON.parse('<%- JSON.stringify(productOption) %>')
+    $('[data-name="options"]').change(function() {
+      const selectedOptions = $(this).val()
+      const filteredOptions = productOptions.filter(item => selectedOptions.includes(item.id.toString()))
+      const groupedProductOptions = filteredOptions.reduce((acc, item) => {
+        if (!acc[item.type]) {
+          acc[item.type] = [];
+        }
+        acc[item.type].push(item);
+        return acc;
+      }, {});
+      const generateCombinations = (groups, index = 0, current = [], results = []) => {
+        const variationKeys = Object.keys(groups);
+        if (index === variationKeys.length) {
+          results.push([...current]);
+          return results;
+        }
+
+        const currentGroup = groups[variationKeys[index]];
+        for (const item of currentGroup) {
+          current.push(item);
+          generateCombinations(groups, index + 1, current, results);
+          current.pop();
+        }
+        return results;
+      };
+
+      const productAttributes = generateCombinations(groupedProductOptions);
+      const attributesHtml = productAttributes.map((item, ind) => `
+      <div class="col-12" data-value="${JSON.stringify(item.map(i => i.id))}">
+        <div class="card-inner">
+          <div class="row g-4 align-items-center row-cols-lg-${item.length + 2}">
+            ${item.map((attr) => `<div class="col"><p class="theme-p">${attr.value}</p></div>`).join('')}
+            <div class="col">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Price</h6>
+                <input class="attr-price" type="number" step="0.01" onchange='attributePrice(this)' min="0" value="${$('[name="price"').val()}" required="">
+              </div>
+            </div>
+            <div class="col" id="image-${ind}">
+              <input class="attr-image" type="hidden" value="" />
+              <button class="full-with-btn" type="button" onclick="mediaLibrary('#image-${ind} .attr-image','image',false)">Insert Image</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      `).join('')
+      $("#product-attributes").html(attributesHtml)
+      const attributesVal = productAttributes.map(item => ({
+        options: item.map(option => option.id),
+        price: $('[name="price"]').val(),
+        image: null
+      }))
+      debugger
+      $("[name='productAttributes']").val(JSON.stringify(attributesVal))
+    })
+  </script>
+  <script>
+    $(".add-media-file").click(function(){
+      setTimeout(() => {
+        let tempVal = []
+        $("#product-attributes [data-value]").each((ind,elem) => {
+          tempVal.push({
+            options: $(elem).data('value'),
+            price: $(elem).find('.attr-price').val(),
+            image: $(elem).find('.attr-image').val() ? JSON.parse($(elem).find('.attr-image').val()) : null
+          })
+        })
+      debugger
+        $("[name='productAttributes']").val(JSON.stringify(tempVal))
+      }, 200);
+    })
+    const attributePrice = (elem) => {
+      let tempVal = []
+        $("#product-attributes [data-value]").each((ind,elem) => {
+          tempVal.push({
+            options: $(elem).data('value'),
+            price: $(elem).find('.attr-price').val(),
+            image: $(elem).find('.attr-image').val() ? JSON.parse($(elem).find('.attr-image').val()) : null
+          })
+        })
+      debugger
+        $("[name='productAttributes']").val(JSON.stringify(tempVal))
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Collections - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">        
+        <div class="dashboard-card">
+          <div class="card-head">
+            <h5 class="theme-h5">Collections</h5>
+            <a class="add-new-btn" href="/admin/new-collection">Add New
+              <i class="fa-solid fa-plus"></i>
+            </a>
+          </div>
+          <div class="card-inner">
+            <script>
+              const collections = <%- JSON.stringify(collections) %>
+              console.log(collections)
+            </script>
+            <table class="table dashboard-table product-table">
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Name</th>
+                  <th>Image</th>
+                  <th>Products Count</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% collections.forEach(item => { %>
+                  <tr>
+                    <td><%- item.id %></td>
+                    <td><%- item.name %></td>
+                    <td><%- item.image ? `<img style="width: 150px;" class="img-fluid" src="/${item.mediaPath}/${item.mediaName}" />` : '' %></td>
+                    <td><%- item.products.length %></td>
+                    <td>
+                    <!-- <a class="modify-item" href="/admin/edit-brand/<%= item.id %>" title="Edit Color"><i class="fa-solid fa-pen-to-square"></i></a> -->
+                    <form class="dangerous-form" data-warning="Do You want to Delete Brand <%- item.name %>" action="/api/brand/delete" method="post">
+                      <input type="hidden" name="id" value="<%= item.id %>">
+                      <button class="delete-item" title="Delete Color"><i class="fa-solid fa-trash"></i></button>
+                    </form>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+</body>
+
+</html>

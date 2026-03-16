@@ -1,0 +1,161 @@
+<script src="/admin/js/jquery-3.6.0.min.js"></script>
+<script src="/admin/js/bootstrap.min.js"></script>
+<script type="text/javascript" src="/admin/js/slick.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@4.0/dist/fancybox.umd.js"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/wow/0.1.12/wow.min.js"></script>
+<script src="/admin/js/owl.carousel.min.js"></script>
+<script src="/admin/js/jquery.bsSelectDrop.js"></script>
+<script src="/admin/js/color-picker.js"></script>
+<script src="/admin/js/choices.min.js"></script>
+<script src="/admin/js/jquery-ui.min.js"></script>
+<script src="/admin/js/custom.js"></script>
+<script>
+  $('.select-custom').each(function() {
+    // $(this).bsSelectDrop({
+    //   search: true,
+    //   searchPlaceholder: 'Search...',
+    //   showSelectAll: true,
+    //   showDeselectAll: true,
+    //   showSelectAllText: 'Select All',
+    //   showDeselectAllText: 'Deselect All',
+    //   selectAllText: 'Select All',
+    //   deselectAllText: 'Deselect All',
+    // });
+    const choices = new Choices(this, {
+      removeItemButton: true,
+      shouldSort: false,
+    });
+  });
+</script>
+<script>
+  $(".sortable").sortable()
+</script>
+<script>
+  $(".dangerous-form").submit(function(e) {
+    const warning = $(e.target).data('warning')
+    if (!confirm(warning)) {
+      e.preventDefault()
+    }
+  })
+</script>
+
+<script>
+  $(".image-upload").change(function(e) {
+    const file = e.target.files[0]
+    const reader = new FileReader()
+    reader.onload = function(event) {
+      const img = document.createElement('img')
+      img.src = event.target.result
+      img.classList.add('img-preview')
+      img.style.width = '100%'
+      img.style.height = 'auto'
+      img.style.borderRadius = '10px'
+      img.style.objectFit = 'contain'
+      img.style.maxHeight = '200px'
+      $(e.target).siblings('.full-with-btn').html(img)
+    }
+    reader.readAsDataURL(file)
+  })
+  $(".video-upload").change(function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const formData = new FormData();
+  formData.append("video", file);
+
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/upload/video", true);
+
+  const progressBar = document.createElement("div");
+  $(progressBar).addClass("progress w-100");
+  $(progressBar).append(`
+    <div class="progress-bar text-bg-success" role="progressbar"
+      style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+      0%
+    </div>
+  `);
+
+  $(e.target).siblings('.full-with-btn').html(progressBar);
+
+  // --- PROGRESS ---
+  xhr.upload.addEventListener("progress", function (event) {
+    if (event.lengthComputable) {
+      const percentComplete = (event.loaded / event.total) * 100;
+      console.log(`Upload progress: ${percentComplete.toFixed(2)}%`);
+      $(progressBar).find('.progress-bar').css('width', percentComplete + '%');
+      $(progressBar).find('.progress-bar').attr('aria-valuenow', percentComplete);
+      $(progressBar).find('.progress-bar').text(Math.round(percentComplete) + '%');
+    }
+  });
+
+  // --- SUCCESS ---
+  xhr.onload = function () {
+    console.log('XHR onload fired');
+    if (xhr.status === 200) {
+      try {
+        const response = JSON.parse(xhr.responseText);
+        const videoUrl = response.videoUrl;
+        $(progressBar).find('.progress-bar').addClass('bg-success');
+
+        console.log("Upload complete:", response);
+        $(e.target).siblings('.vid-url').val(videoUrl);
+
+        setTimeout(() => {
+          const video = document.createElement('video');
+          video.src = '/' + videoUrl;
+          video.controls = true;
+          video.style.width = '100%';
+          video.style.borderRadius = '10px';
+          video.style.objectFit = 'contain';
+          video.style.maxHeight = '200px';
+
+          $(e.target).siblings('.full-with-btn').html(video);
+          $(e.target).siblings('.full-with-btn').append('<span type="button" class="btn btn-primary">Change Video</span>');
+        }, 1500);
+      } catch (parseError) {
+        console.error("JSON parsing error:", parseError);
+        console.error("Raw response:", xhr.responseText);
+        showError("Server returned invalid response");
+      }
+    } else {
+      console.error(`Upload failed with status ${xhr.status}:`, xhr.statusText);
+      showError(`Error ${xhr.status}: ${xhr.statusText}`);
+    }
+
+    e.target.value = null;
+  };
+
+  // --- ERROR ---
+  xhr.onerror = function (err) {
+      debugger
+    console.error("❌ XHR error occurred:", xhr.status, xhr.statusText);
+    showError("Network or server error occurred");
+    e.target.value = null;
+  };
+
+  // --- ABORTED ---
+  xhr.onabort = function () {
+    console.error("❌ Upload aborted by the user or system.");
+    showError("Upload aborted");
+    e.target.value = null;
+  };
+
+  // --- TIMEOUT ---
+  xhr.ontimeout = function () {
+    console.error("❌ Upload request timed out.");
+    showError("Upload timed out");
+    e.target.value = null;
+  };
+
+  // Optional: Set timeout duration (in ms)
+  xhr.timeout = 60000; // 60 seconds
+
+  function showError(message) {
+    $(progressBar).find('.progress-bar').css('background-color', 'red');
+    $(progressBar).find('.progress-bar').text(message);
+  }
+
+  xhr.send(formData);
+});
+</script>

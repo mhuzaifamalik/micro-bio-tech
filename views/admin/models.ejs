@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Models - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">        
+        <div class="dashboard-card">
+          <div class="card-head">
+            <h5 class="theme-h5">Models</h5>
+            <a class="add-new-btn" href="/admin/new-model">Add New
+              <i class="fa-solid fa-plus"></i>
+            </a>
+          </div>
+          <div class="card-inner">            
+            <table class="table dashboard-table product-table">
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Banner Image</th>
+                  <th>Thumbnail</th>
+                  <th>Model</th>
+                  <th>Title</th>
+                  <th>Specification</th>
+                  <th>Standard Equipments</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% models.forEach((item) => { %>
+                <tr data-id="<%= item.id %>">
+                  <td><%= item.id %></td>
+                  <td><img class="thumbnail-product" src="<%- item.banner_path %>/<%- item.banner_name %>" alt=""></td>
+                  <td><img class="thumbnail-product" src="<%- item.thumbnail_path %>/<%- item.thumbnail_name %>" alt=""></td>
+                  <td><%= item.model %></td>
+                  <td><%= item.title %></td>
+                  <td>
+                    <ul>
+                      <% JSON.parse(item.specification).forEach(item => { %>
+                        <li><%= item %></li>
+                      <% }) %>
+                    </ul>
+                  </td>
+                  <td>
+                    <ul>
+                      <% JSON.parse(item.standardEquipments).forEach(item => { %>
+                        <li><%= item %></li>
+                      <% }) %>
+                    </ul>
+                  </td>
+                  <td>
+                    <a class="modify-item" href="/admin/model-variation/<%= item.id %>" title="Edit Color"><i class="fa-solid fa-list-check"></i></a>
+                    <a class="modify-item" href="/admin/edit-model/<%= item.id %>" title="Edit Color"><i class="fa-solid fa-pen-to-square"></i></a>
+                    <button class="delete-item" title="Delete Color"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>
+               <% }) %>
+              </tbody>
+            </table>            
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+</body>
+
+</html>

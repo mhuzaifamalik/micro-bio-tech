@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title> Inquiries — Admin | Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+  <style>
+    :root {
+      --primary-color: #6F2C73;
+      --primary-light: #8A4A8F;
+      --primary-dark: #5A2360;
+      --primary-alpha-10: rgba(111, 44, 115, 0.1);
+      --primary-alpha-20: rgba(111, 44, 115, 0.2);
+      --secondary-color: #f8f9fa;
+      --accent-color: #10b981;
+      --warning-color: #f59e0b;
+      --danger-color: #ef4444;
+      --text-primary: #1f2937;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --border-color: #e5e7eb;
+      --bg-white: #ffffff;
+      --bg-gray-50: #f9fafb;
+      --bg-gray-100: #f3f4f6;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --radius-sm: 0.375rem;
+      --radius-md: 0.5rem;
+      --radius-lg: 0.75rem;
+      --radius-xl: 1rem;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, var(--bg-gray-50) 0%, #f1f5f9 100%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .dashboard-wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 280px;
+      background: var(--bg-white);
+      border-right: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .dashboard-content {
+      flex: 1;
+      padding: 2rem;
+      overflow-x: auto;
+    }
+
+    .dashboard-card {
+      background: var(--bg-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+      color: white;
+      padding: 2rem;
+      border-bottom: none;
+    }
+
+    .card-body {
+      padding: 0;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 2rem;
+      background: var(--bg-gray-50);
+      border-bottom: 1px solid var(--border-color);
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left, .toolbar-right {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      font-size: 1.875rem;
+      font-weight: 700;
+      color: white;
+      margin: 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .search-form {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      min-width: 320px;
+      padding: 0.75rem 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      transition: all 0.2s ease;
+      background: var(--bg-white);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px var(--primary-alpha-10);
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-color) 100%);
+    }
+
+    .btn-outline-primary {
+      background: transparent;
+      color: var(--primary-color);
+      border: 2px solid var(--primary-color);
+    }
+
+    .btn-outline-primary:hover {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .btn-outline-secondary {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 2px solid var(--border-color);
+    }
+
+    .btn-outline-secondary:hover {
+      background: var(--text-secondary);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--accent-color);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #059669;
+      transform: translateY(-1px);
+    }
+
+    .btn-sm {
+      padding: 0.5rem 0.875rem;
+      font-size: 0.8125rem;
+    }
+    .left {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+    
+    .left span {
+        color: #fff;
+    }
+    
+    .right {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .right form {
+        display: flex;
+        gap: 10px;
+    }
+    .badge {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      background: var(--primary-alpha-10);
+      color: var(--primary-color);
+      border: 1px solid var(--primary-alpha-20);
+    }
+
+    .table-container {
+      overflow-x: auto;
+      background: var(--bg-white);
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    .table th {
+      background: var(--bg-gray-50);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 1rem;
+      text-align: left;
+      border-bottom: 2px solid var(--border-color);
+      white-space: nowrap;
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .table td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: top;
+    }
+
+    .table tbody tr {
+      transition: all 0.2s ease;
+    }
+
+    .table tbody tr:hover {
+      background: var(--primary-alpha-10);
+    }
+
+    .table tbody tr:nth-child(even) {
+      background: var(--bg-gray-50);
+    }
+
+    .table tbody tr:nth-child(even):hover {
+      background: var(--primary-alpha-10);
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .msg-preview {
+      max-width: 280px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.4;
+    }
+
+    .copy-btn {
+      background: none;
+      border: none;
+      color: var(--primary-color);
+      font-size: 0.75rem;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      text-decoration: underline;
+      transition: color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      color: var(--primary-dark);
+    }
+
+    .contact-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .contact-link {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .contact-link:hover {
+      color: var(--primary-dark);
+    }
+
+    .timestamp {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+    }
+
+    .id-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+    }
+
+    .modal.show {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: modalFadeIn 0.2s ease;
+    }
+
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-dialog {
+      background: var(--bg-white);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      max-width: 720px;
+      width: 90vw;
+      max-height: 90vh;
+      overflow: hidden;
+      animation: modalSlideIn 0.3s ease;
+    }
+
+    @keyframes modalSlideIn {
+      from { transform: translateY(-20px) scale(0.95); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      padding: 1.5rem 2rem;
+      background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      cursor: pointer;
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+    }
+
+    .btn-close:hover {
+      opacity: 1;
+    }
+
+    .modal-body {
+      padding: 2rem;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .modal-footer {
+      padding: 1.5rem 2rem;
+      background: var(--bg-gray-50);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--text-primary);
+      font-size: 0.875rem;
+    }
+
+    .form-control {
+      padding: 0.75rem;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      background: var(--bg-white);
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px var(--primary-alpha-10);
+    }
+
+    .form-control[readonly] {
+      background: var(--bg-gray-50);
+      color: var(--text-secondary);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .dashboard-content {
+        padding: 1rem;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+      }
+
+      .toolbar-left, .toolbar-right {
+        justify-content: center;
+      }
+
+      .search-input {
+        min-width: 100%;
+      }
+
+      .search-form {
+        width: 100%;
+      }
+
+      .table-container {
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-sm);
+      }
+      .actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-sm {
+        padding: 0.625rem;
+        text-align: center;
+      }
+
+      .modal-dialog {
+        width: 95vw;
+        margin: 1rem;
+      }
+
+      .modal-body {
+        padding: 1.5rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .card-header {
+        padding: 1.5rem;
+      }
+
+      .page-title {
+        font-size: 1.5rem;
+      }
+
+      .toolbar {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+
+      <div class="dashboard-content">
+        <div class="dashboard-card mt-3">
+          <div class="toolbar">
+            <div class="left">
+              <h5 class="theme-h5 m-0">All Inquiries</h5>
+              <% if (q) { %>
+                <span class="badge bg-primary">Search: "<%= q %>"</span>
+              <% } %>
+            </div>
+            <div class="right">
+              <form action="/admin/inquiries" method="get" class="d-flex" role="search">
+                <input class="form-control search-input" type="search" name="q" placeholder="Search name, email, phone, message..." value="<%= q %>">
+                <button class="btn btn-outline-primary" type="submit">Search</button>
+                <% if (q) { %>
+                  <a class="btn btn-outline-secondary" href="/admin/inquiries">Clear</a>
+                <% } %>
+              </form>
+              <button id="exportCsvBtn" class="btn btn-primary">Export CSV</button>
+            </div>
+          </div>
+
+          <table class="table dashboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Received</th>
+                <th>First</th>
+                <th>Last</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Message</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (!inquiries.length) { %>
+                <tr>
+                  <td colspan="8" class="text-center">No inquiries found.</td>
+                </tr>
+              <% } %>
+
+              <% inquiries.forEach((inq, idx) => { %>
+                <tr>
+                  <td><%= idx + 1 %></td>
+                  <td>
+                    <%= new Date(inq.createdAt).toLocaleString() %><br>
+                    <small class="text-muted">ID: <%= inq._id %></small>
+                  </td>
+                  <td><%= inq.firstName %></td>
+                  <td><%= inq.lastName %></td>
+                  <td>
+                    <a href="mailto:<%= inq.email %>"><%= inq.email %></a><br>
+                    <button class="btn btn-link p-0 copy-btn" data-copy="<%= inq.email %>">Copy</button>
+                  </td>
+                  <td>
+                    <a href="tel:<%= inq.phone %>"><%= inq.phone %></a><br>
+                    <button class="btn btn-link p-0 copy-btn" data-copy="<%= inq.phone %>">Copy</button>
+                  </td>
+                  <td>
+                    <span class="msg-preview" title="<%= inq.message %>"><%= inq.message %></span>
+                  </td>
+                  <td class="actions">
+                    <button
+                      class="btn btn-sm btn-outline-primary view-inquiry"
+                      data-inquiry='<%- JSON.stringify({
+                        id: inq._id,
+                        firstName: inq.firstName,
+                        lastName: inq.lastName,
+                        email: inq.email,
+                        phone: inq.phone,
+                        message: inq.message,
+                        createdAt: inq.createdAt
+                      }) %>'
+                      data-bs-toggle="modal" data-bs-target="#viewInquiryModal">
+                      View
+                    </button>
+
+                    <a class="btn btn-sm btn-outline-success" href="mailto:<%= inq.email %>?subject=Re:%20Your%20Inquiry&body=Hi%20<%= encodeURIComponent(inq.firstName) %>,%0D%0A%0D%0A">
+                      Reply
+                    </a>
+
+                    <a class="btn btn-sm btn-outline-secondary" href="tel:<%= inq.phone %>">
+                      Call
+                    </a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- View Inquiry Modal -->
+  <div class="modal fade" id="viewInquiryModal" tabindex="-1" aria-labelledby="viewInquiryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" style="max-width: 720px;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title theme-h5" id="viewInquiryModalLabel">Inquiry Details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Name</h6>
+                <input type="text" id="inqName" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Received At</h6>
+                <input type="text" id="inqCreatedAt" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Email</h6>
+                <input type="text" id="inqEmail" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Phone</h6>
+                <input type="text" id="inqPhone" readonly>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Message</h6>
+                <textarea id="inqMessage" rows="6" readonly></textarea>
+              </div>
+            </div>
+            <div class="col-12">
+              <small class="text-muted">ID: <span id="inqId"></span></small>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <a id="inqReplyBtn" class="btn btn-primary" href="#" target="_blank">Reply via Email</a>
+          <a id="inqCallBtn" class="btn btn-outline-secondary" href="#">Call</a>
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+
+  <script>
+    (function(){
+      // Copy helpers
+      document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.copy-btn');
+        if (!btn) return;
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy || '');
+          btn.textContent = 'Copied';
+          setTimeout(() => btn.textContent = 'Copy', 1200);
+        } catch (err) {
+          console.warn('Clipboard API failed', err);
+          alert('Copy not supported.');
+        }
+      });
+
+      // View modal population
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('.view-inquiry');
+        if (!btn) return;
+
+        const data = JSON.parse(btn.dataset.inquiry || '{}');
+        const fmt = (d) => d ? new Date(d).toLocaleString() : '';
+
+        document.getElementById('inqName').value = (data.firstName || '') + ' ' + (data.lastName || '');
+        document.getElementById('inqCreatedAt').value = fmt(data.createdAt);
+        document.getElementById('inqEmail').value = data.email || '';
+        document.getElementById('inqPhone').value = data.phone || '';
+        document.getElementById('inqMessage').value = data.message || '';
+        document.getElementById('inqId').textContent = data.id || '';
+
+        document.getElementById('inqReplyBtn').href =
+          'mailto:' + encodeURIComponent(data.email || '') +
+          '?subject=' + encodeURIComponent('Re: Your Inquiry') +
+          '&body=' + encodeURIComponent('Hi ' + (data.firstName || '') + ',\n\n');
+
+        document.getElementById('inqCallBtn').href =
+          'tel:' + (data.phone || '');
+      });
+
+      // CSV Export
+      document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+        // Collect table data
+        const rows = [['Received','First Name','Last Name','Email','Phone','Message','ID']];
+        <% inquiries.forEach(inq => { %>
+          rows.push([
+            "<%= new Date(inq.createdAt).toISOString().replace('T',' ').slice(0,19) %>",
+            "<%= (inq.firstName || '').replace(/"/g,'""') %>",
+            "<%= (inq.lastName || '').replace(/"/g,'""') %>",
+            "<%= (inq.email || '').replace(/"/g,'""') %>",
+            "<%= (inq.phone || '').replace(/"/g,'""') %>",
+            "<%= (inq.message || '').replace(/"/g,'""') %>",
+            "<%= inq._id %>"
+          ]);
+        <% }) %>
+
+        const csv = rows.map(r => r.map(col => `"${col}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const stamp = new Date().toISOString().slice(0,10);
+        a.download = `inquiries-${stamp}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    })();
+  </script>
+</body>
+</html>

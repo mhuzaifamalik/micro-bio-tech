@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title> Dashboard - Micro Bio Tech </title>
+    <meta charset="UTF-8">
+    <meta name="keywords" content="HTML, CSS, JavaScript">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="/images/fav.png" type="image/x-icon">
+    <%- include('./includes/css-links') %>
+</head>
+
+<body>
+    <main>
+        <div class="dashboard-wrapper">
+            <%- include('./includes/sidebar') %>
+            <div class="dashboard-content align-items-center d-flex flex-column justify-content-center">
+              <div class="dashboard-card h-100 d-flex align-items-center">
+                <div class="row justify-content-center w-100">
+                    <div class="col-lg-9 col-12 text-center">
+                        <img class="img-fluid mb-4" style="max-width: 500px;" src="/images/logo-black.png" alt="">
+                        <p class="card-item-h6">Welcome to your CMS dashboard, your central hub for managing content effortlessly. Create, edit, and organize content with ease, ensuring a seamless online experience for your audience.</p>
+                    </div>
+                </div>
+              </div>
+            </div>
+        </div>
+
+    </main>
+    <%- include('./includes/footer') %>
+        <%- include('./includes/script-links') %>
+</body>
+
+</html>

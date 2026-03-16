@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card">
+          <h5 id="top-heading" class="theme-h5">Add Model</h5>
+          <form action="/api/model/new" class="product-upload-form" method="POST" enctype='multipart/form-data'>
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Upload Banner Image (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="bannerImage" class="d-none thumbnail-upload" type="hidden" id="product-banner">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`[name="bannerImage"]`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Upload Thumbnail (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="thumbnail" class="d-none thumbnail-upload" type="hidden" id="product-banner">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`[name="thumbnail"]`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Model</h6>
+                        <input name="model" type="text" value="" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Title</h6>
+                        <input name="title" type="text" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <input class="inp-val" type="hidden" name="specification">
+                        <h6 class="card-inner-h6">Specification <a class="add-btn" href="javascript:;"><i class="fa-solid fa-plus"></i></a></h6>
+                        <ul class="sortable" id="specification"></ul>
+                        <p class="empty-message theme-p text-muted ps-4">Add Items to show Here </p>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <input class="inp-val" type="hidden" name="standardEquipments">
+                        <h6 class="card-inner-h6">Standard Equipments <a class="add-btn" href="javascript:;"><i class="fa-solid fa-plus"></i></a></h6>
+                        <ul class="sortable" id="standardEquipments"></ul>
+                        <p class="empty-message theme-p text-muted ps-4">Add Items to show Here </p>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Price</h6>
+                        <input name="price" type="number">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Stock</h6>
+                        <input name="stock" type="number">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Owner Manual (PDF File)</h6>
+                        <input name="userManual" class="form-control" type="file" accept="application/pdf">
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <h6 class="card-inner-h6">Model Sections</h6>
+                      <div id="model-sections-preview" class="row g-4"></div>
+                    </div>
+                    <div class="col-12">
+                      <textarea name="modelSections" style="display: none;"><%- JSON.stringify([]) %></textarea>
+                      <button class="full-with-btn" type="button" data-bs-toggle="modal" data-bs-target="#modelSectionModal">
+                        <span class="icon"><i class="fa-solid fa-memo-pad"></i></span>
+                        <p class="theme-p">Add Section to Model Page</p>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Add Model</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/model-section-modal') %>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+  <script type="importmap">
+    {
+        "imports": {
+            "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.1.1/ckeditor5.js",
+            "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.1.1/"
+        }
+    }
+  </script>
+  <script type="module">
+    import {
+      ClassicEditor,
+      Paragraph,
+      Essentials,
+      List,
+      Font,
+      Link,
+      AutoLink
+    } from 'ckeditor5';
+    ClassicEditor
+      .create(document.querySelector('#modelSectionModal [name="description"]'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: ``,
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`#modelSectionModal [name="description"]`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+  </script>
+  <script>
+    $(".add-section-model").submit(function(e) {
+      e.preventDefault()
+      const curForm = e.target
+      const formData = new FormData(curForm);
+      const formDataObj = {};
+      formData.forEach((value, key) => {
+        formDataObj[key] = value;
+      });
+      if (formDataObj.description == '') {
+        alert('Description is Required', 'danger')
+        return
+      }
+      const currentValue = JSON.parse($(`[name="modelSections"]`).val())
+      currentValue.push(formDataObj)
+      $(`[name="modelSections"]`).val(JSON.stringify(currentValue))
+      const htmlPreview = currentValue.map((item) => `<div class="col-12">
+      <div class="card-inner html-preview">
+        <div class="row g-4">
+          <div class="col-lg-6 col-12">
+            <div class="item-data">
+              <h6 class="card-inner-h6">Title</h6>
+              <p class="text-value">${item.title}</p>
+            </div>
+            <div class="item-data">
+              <h6 class="card-inner-h6">Subtitle</h6>
+              <p class="text-value">${item.subtitle}</p>
+            </div>
+            <div class="item-data">
+              <h6 class="card-inner-h6">Additional Text</h6>
+              <p class="text-value">${item.additionalText}</p>
+            </div>
+            <div class="item-data">
+              <h6 class="card-inner-h6">Price</h6>
+              <p class="text-value">${item.price}</p>
+            </div>
+            <div class="item-data">
+              <h6 class="card-inner-h6">Description</h6>
+              ${item.description}
+            </div>
+          </div>
+          <div class="col-lg-6 col-12">
+            <div class="item-data">
+              <h6 class="card-inner-h6">Image</h6>
+              <img class="img-fluid" src="${JSON.parse(item.sectionImage).file_path}/${JSON.parse(item.sectionImage).file_name}" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`)
+      $("#model-sections-preview").html(htmlPreview)
+      $('#modelSectionModal').modal('hide')
+    })
+  </script>
+  <script>
+    $(".add-btn").click(function() {
+      const wrapper = $(this).parents('.input-field')
+      const inpElem = $(wrapper).find('.inp-val')
+      const field = $(inpElem).attr('name')
+      $(wrapper).find('ul').append(`<li><input onpaste="onPasteHandler(event)" placeholder="Enter Details" name="${field}-val" onchange="handleMultipleValues(this)" required /><button class="delete-item" title="Delete Item" onclick="removeItem(this)"><i class="fa-solid fa-trash"></i></button></li>`)
+      $(wrapper).find('.empty-message').hide()
+    })
+    const removeItem = (elem) => {
+      if ($(elem).parent().siblings().length == 0) {
+        const wrapper = $(elem).parents('.input-field')
+        $(wrapper).find('.empty-message').show()
+      }
+      $(elem).parents('li').remove()
+      handleMultipleValues(elem)
+    }
+    const handleMultipleValues = (elem) => {
+      const wrapper = $(elem).parents('.input-field')
+      const targetInput = $(wrapper).find('.inp-val')
+      let array = []
+      $(wrapper).find('ul li input').each((ind, input) => {
+        array.push($(input).val())
+      })
+      $(targetInput).val(JSON.stringify(array))
+    }
+
+    $(".sortable").sortable({
+      beforeStop: function(ev, ui) {
+        const elem = $(ev.target)
+        handleMultipleValues(elem)
+      }
+    });
+
+    function onPasteHandler(event) {
+      event.preventDefault()
+      let elem = $(event.target)
+      const field = $(elem).attr('name')
+      // Get the pasted text from the clipboard data
+      const pastedText = event.clipboardData.getData('text').replace(/[\r\t]+/g, '');
+      const lines = pastedText.split('\n')
+      lines.forEach((item, ind) => {
+        if (item) {
+          if (ind == 0) {
+            $(elem).val(item)
+            elem = $(elem).parent()
+          } else {
+            const li = document.createElement('li')
+            $(li).html(`<input onpaste="onPasteHandler(event)" placeholder="Enter Details" name="${field}" onchange="handleMultipleValues(this)" value="${item}" required /><button class="delete-item" title="Delete Item" onclick="removeItem(this)"><i class="fa-solid fa-trash"></i></button>`)
+            $(li).insertAfter($(elem))
+            elem = $(elem).next()
+          }
+        }
+      })
+      handleMultipleValues(elem)
+    }
+  </script>
+</body>
+
+</html>

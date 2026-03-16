@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Brands - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+        <div class="dashboard-content">
+          <div class="dashboard-card">
+            <div class="card-head">
+              <h5 class="theme-h5">Courses</h5>
+              <a class="add-new-btn" href="/admin/new-course">Add New
+                <i class="fa-solid fa-plus"></i>
+              </a>
+            </div>
+            <div class="card-inner">
+
+              <table class="table dashboard-table product-table">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>Thumbnail</th>
+                    <th>Title</th>
+                    <th>Subtitle</th>
+                                        <th>description</th>
+                    <th>Price</th>
+
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% courses.forEach((item, ind)=> { %>
+                    <tr>
+                      <td><%- ind + 1 %></td>
+                      <td><img style="width: 150px;" class="img-fluid" src="<%- item.thumbnailUrl %>" /></td>
+                      <td><%- item.title %></td>
+                      <td><%- item.subtitle %></td>
+                      <td><%- item.description %></td>
+                      <td>$<%- item.price.toFixed(2) %></td>
+                      <td>
+                        <a class="edit-module" href="/admin/edit-module/<%- item._id %>" title="Edit Modules">
+                          <i class="fa-solid fa-video"></i>
+                        </a>
+
+                        <!-- ✅ Only one button and one modal per course -->
+                        <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                          data-bs-target="#editCourseModal-<%- ind %>">
+                          Edit
+                        </button>
+
+                        <!-- Modal for this course only -->
+                        <div class="modal fade" id="editCourseModal-<%- ind %>" tabindex="-1"
+                          aria-labelledby="editCourseModalLabel-<%- ind %>" aria-hidden="true">
+                          <div class="modal-dialog">
+                            <div class="modal-content">
+                              <form action="/api/course/edit" method="POST" enctype="multipart/form-data">
+                                <input type="hidden" name="id" value="<%- item._id %>">
+                                <div class="modal-header">
+                                  <h5 class="modal-title" id="editCourseModalLabel-<%- ind %>">Edit Course</h5>
+                                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                  <div class="mb-3">
+                                    <label class="form-label">Title</label>
+                                    <input type="text" class="form-control" name="title" value="<%- item.title %>"
+                                      required>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label">subtitle</label>
+                                    <input type="text" class="form-control" name="subtitle" value="<%- item.subtitle %>"
+                                      required>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label">Language</label>
+                                    <select name="language" required>
+                                        <option value="English">English</option>
+                                        <option value="French">French</option>
+                                    </select>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label">Price</label>
+                                    <input type="number" class="form-control" name="price" value="<%- item.price %>"
+                                      required>
+                                  </div>
+                                      <div class="mb-3">
+                                    <label class="form-label">description</label>
+                                    <input type="text" class="form-control" name="description" value="<%- item.description %>"
+                                      required>
+                                  </div>
+                                  <div class="mb-3">
+                                    <label class="form-label">Change Thumbnail (Optional)</label>
+                                    <input type="file" class="form-control" name="thumbnail">
+                                  </div>
+                                </div>
+                                <div class="modal-footer">
+                                  <button type="submit" class="btn btn-success">Save Changes</button>
+                                </div>
+                              </form>
+                            </div>
+                          </div>
+                        </div>
+
+                        <form class="dangerous-form" data-warning="Do You want to Delete Course (<%- item.title %>)"
+                          action="/api/course/delete" method="POST">
+                          <input type="hidden" name="id" value="<%= item.id %>">
+                          <button class="delete-item" title="Delete Course"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                      </td>
+                    </tr>
+                    <% }) %>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+    </div>
+
+  </main>
+
+  <%- include('./includes/footer') %>
+    <%- include('./includes/media-library') %>
+      <%- include('./includes/script-links') %>
+</body>
+
+</html>

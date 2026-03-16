@@ -1,0 +1,230 @@
+<%- include('layout/header', { 
+  metaTitle: "Expert Microbiological Analysis & Training | Microbiotech LLC", 
+  metaDescription: "Boost your food safety standards with Microbiotech. We offer microbiological analysis, HACCP consulting, lab testing and professional training." 
+}) %>
+<style>
+  .error-box{background:#fdeaea;border:1px solid #f5c2c7;color:#b02a37;padding:12px 14px;border-radius:8px;margin-bottom:16px}
+  .error-box ul{margin:8px 0 0 18px;padding:0}
+  .is-invalid{border-color:#dc3545 !important; outline:0}
+  .field-hint{font-size:.85rem;color:#b02a37;margin-top:4px;display:none}
+  .field-hint.show{display:block; width: 100%;}
+</style>
+<div class="contact-us py-lg-5 py-4">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-12">
+        <h2 class="theme-h2 text-center">Enroll Now</h2>
+        <div class="form-wrap py-3">
+          <div class="row justify-content-center g-4">
+            <div class="col-lg-6 col-12 panel">
+              <form action="/api/auth/register" method="POST" id="registerForm" novalidate>
+                <div id="formErrors" class="error-box" role="alert" aria-live="polite" hidden></div>
+                <div class="form-content">
+                  <h4 class="theme-h4 mb-3"><span>Fill</span> Out The <span>Details</span></h4>
+
+                  <div class="row g-4">
+                    <div class="col-lg-6 col-12">
+                      <div class="input-fields">
+                        <label for="firstName">Enter Your First Name</label>
+                        <input id="firstName" name="firstName" type="text" placeholder="First Name" autocomplete="given-name" required>
+                      </div>
+                    </div>
+
+                    <div class="col-lg-6 col-12">
+                      <div class="input-fields">
+                        <label for="lastName">Enter Your Last Name</label>
+                        <input id="lastName" name="lastName" type="text" placeholder="Last Name" autocomplete="family-name" required>
+                      </div>
+                    </div>
+
+                    <!-- Company Name (optional) -->
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="company">Company Name</label>
+                        <input id="company" name="company" type="text" placeholder="Company Name" autocomplete="organization">
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="email">Enter Your Email Address</label>
+                        <input id="email" name="email" type="email" placeholder="Email Address" autocomplete="email" required>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="country">Select Country</label>
+                        <select id="country" name="country" required>
+                          <option value="US" selected>United States of America</option>
+                          <option value="CA">Canada</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="state">Select State / Province</label>
+                        <select id="state" name="state" required>
+                          <option value="FL">Florida</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="address">Enter Your Address</label>
+                        <input id="address" name="address" placeholder="Your Address" autocomplete="street-address" required />
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="phone">Enter Your Phone Number</label>
+                        <input
+                          id="phone"
+                          name="phone"
+                          type="tel"
+                          placeholder="Phone Number"
+                          autocomplete="tel"
+                          required>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="input-fields">
+                        <label for="password">Enter Your Password</label>
+                        <input id="password" name="password" type="password" placeholder="Password" autocomplete="new-password" required>
+                      </div>
+                    </div>
+
+                    <!-- Consent checkbox -->
+                    <div class="col-12">
+                      <div class="form-check d-flex align-items-start gap-2 flex-wrap">
+                        <input
+                          class="form-check-input mt-1"
+                          type="checkbox"
+                          id="consent"
+                          name="consent"
+                          value="yes"
+                          required>
+                        <label class="form-check-label" style="flex: 1;" for="consent">
+                          By submitting this form, I authorize this website to save my information in order to respond to my request.
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="col-12">
+                      <div class="btn-wrapper">
+                        <span>Already have an Account? <a href="/login">Login</a></span>
+                        <button class="submit-btn" type="submit">Enroll Me</button>
+                      </div>
+                    </div>
+                  </div> <!-- /.row -->
+                </div> <!-- /.form-content -->
+              </form>
+            </div>
+          </div>
+        </div> <!-- /.form-wrap -->
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('layout/footer') %>
+<script>
+  const form = document.getElementById('registerForm');
+  const errorBox = document.getElementById('formErrors');
+
+  function setInvalid(input, message) {
+    input.classList.add('is-invalid');
+    input.setAttribute('aria-invalid', 'true');
+    let hint = input.parentElement.querySelector('.field-hint');
+    if (!hint) {
+      hint = document.createElement('div');
+      hint.className = 'field-hint';
+      input.parentElement.appendChild(hint);
+    }
+    hint.textContent = message;
+    hint.classList.add('show');
+  }
+
+  function clearInvalid(input) {
+    input.classList.remove('is-invalid');
+    input.removeAttribute('aria-invalid');
+    const hint = input.parentElement.querySelector('.field-hint');
+    if (hint) hint.classList.remove('show');
+  }
+
+  form.querySelectorAll('input, select').forEach(el => {
+    el.addEventListener('input', () => clearInvalid(el));
+    el.addEventListener('change', () => clearInvalid(el));
+  });
+
+  form.addEventListener('submit', e => {
+    const errors = [];
+    const firstName = document.getElementById('firstName');
+    const lastName = document.getElementById('lastName');
+    const email = document.getElementById('email');
+    const country = document.getElementById('country');
+    const state = document.getElementById('state');
+    const address = document.getElementById('address');
+    const phone = document.getElementById('phone');
+    const password = document.getElementById('password');
+    const consent = document.getElementById('consent');
+    const company = document.getElementById('company');
+    
+
+    [firstName, lastName, email, country, state, address, phone, password, consent, company].forEach(clearInvalid);
+
+    if (!firstName.value.trim()) { errors.push('First name is required.'); setInvalid(firstName, 'Please enter your first name.'); }
+    if (!lastName.value.trim()) { errors.push('Last name is required.'); setInvalid(lastName, 'Please enter your last name.'); }
+    if (!email.value.trim()) { errors.push('Email is required.'); setInvalid(email, 'Please enter a valid email.'); }
+    else if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) { errors.push('Please enter a valid email address.'); setInvalid(email, 'Invalid email format.'); }
+
+    if (!country.value) { errors.push('Country is required.'); setInvalid(country, 'Please select a country.'); }
+    if (!state.value) { errors.push('State/Province is required.'); setInvalid(state, 'Please select a state/province.'); }
+    if (!address.value.trim()) { errors.push('Address is required.'); setInvalid(address, 'Please enter your address.'); }
+
+    const phoneVal = phone.value.trim();
+    if (!phoneVal) { errors.push('Phone number is required.'); setInvalid(phone, 'Please enter your phone number.'); }
+    else if (!/^[0-9+().\-\s]{7,20}$/.test(phoneVal)) { errors.push('Please enter a valid phone number.'); setInvalid(phone, 'Use digits and + ( ) - . only, 7–20 chars.'); }
+
+    if (!password.value.trim()) { errors.push('Password is required.'); setInvalid(password, 'Please enter a password.'); }
+    if (!consent.checked) { errors.push('Consent is required.'); setInvalid(consent, 'Please check this to continue.'); }
+    if (!company.value.trim()) { errors.push('Company name is required.'); setInvalid(company, 'Please enter your company name.'); }
+
+    if (errors.length) {
+      e.preventDefault();
+      errorBox.hidden = false;
+      errorBox.innerHTML = `<strong>Please fix the following:</strong><ul>${errors.map(e => `<li>${e}</li>`).join('')}</ul>`;
+      errorBox.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+
+    errorBox.hidden = true;
+    errorBox.innerHTML = '';
+  });
+
+  document.querySelector("select[name='country']").addEventListener("change", function () {
+    const country = this.value;
+    const stateSelect = document.querySelector("select[name='state']");
+    stateSelect.innerHTML = "";
+
+    if (country === "US") {
+      stateSelect.innerHTML = `<option value="FL">Florida</option>`;
+    } else if (country === "CA") {
+      stateSelect.innerHTML = `
+        <option value="AB">Alberta</option>
+        <option value="NT">Northwest Territories</option>
+        <option value="NU">Nunavut</option>
+        <option value="YT">Yukon</option>
+        <option value="NB">New Brunswick</option>
+        <option value="NL">Newfoundland and Labrador</option>
+        <option value="PE">Prince Edward Island</option>
+        <option value="NS">Nova Scotia</option>
+        <option value="ON">Ontario</option>
+        <option value="QC">Quebec</option>
+      `;
+    }
+  });
+</script>

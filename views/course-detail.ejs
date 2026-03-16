@@ -1,0 +1,381 @@
+<%- include('layout/header', { 
+  metaTitle: " Microbiotech Experts", 
+  metaDescription: "Advance your career with Microbiotech’s food manager training. Gain the knowledge to ensure compliance, safety and quality in every operation." 
+}) %>
+<section class="profile-page py-lg-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-9 col-12">
+        <div class="course-video card-drop">
+          <div class="head">
+            <h4><%- course.title %> </h4>
+            <!-- Course Progress Bar -->
+            <div class="course-progress-container mb-3">
+              <div class="course-progress-bar-container">
+                <div class="course-progress-bar" style="width: <%- (videoCompleted / course.modules.length) * 100 %>%" id="course-progress-bar"></div>
+              </div>
+              <div class="course-progress-text" id="course-progress-text"><%- videoCompleted %> of <%- course.modules.length %> videos completed (<%- Math.floor((videoCompleted / course.modules.length) * 100) %>)</div>
+            </div>
+            <% if(videoAllowed) { %>
+            <video style="width: 100%;" id="player" playsinline controls data-poster="">
+              <source src="/api/course/<%- course._id %>/module/<%- module._id %>/stream" type="video/mp4">
+              <track kind="captions" label="English" srcLang="en" default>
+            </video>
+            <h5 class="mt-4"><%- module.title %></h5>
+            <% } else { %>
+            <div class="alert alert-warning" role="alert">
+              You need to complete the <a href="/profile/course/<%- course._id %>/module/<%- prevModuleId %>">previous module</a> to access this video.
+
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-12">
+        <div class="course-video-list card-drop" id="video-list-container">
+          <h5>Module List</h5>
+          <ul class="module-list">
+            <% let nextModuleUrl = null; %>
+            <% course.modules.forEach(video => { %>
+            <li data-video-id="<%- video._id %>" data-video-duration="<%- video.duration %>">
+              <a class="<%- video._id.toString() == module._id.toString() ? 'active' : '' %>" href="/profile/course/<%- course._id %>/module/<%- video._id %>">
+                <% nextModuleUrl = course.modules[course.modules.indexOf(video) + 1] ? `/profile/course/${course._id}/module/${course.modules[course.modules.indexOf(video) + 1]._id}` : null %>
+                <span class="circle"></span>
+                <div>
+                  <h5><%- video.title %></h5>
+                  <h6><%- Math.floor(video.duration / 60) %> min <%- parseInt(video.duration % 60) %> sec</h6>
+                </div>
+                <div class="video-progress-indicator"></div>
+              </a>
+            </li>
+            <% }) %>
+          </ul>
+          <div class="assets-drp dropdown mt-3">
+            <button class="download-btn w-100" type="button" id="course-assets" data-bs-toggle="dropdown" aria-expanded="false">Download Exercises</button>
+            <ul class="dropdown-menu" aria-labelledby="course-assets">
+              <% if (course.assets && course.assets.length > 0) { %>
+              <% course.assets.forEach(asset => { %>
+              <li><a class="dropdown-item" href="<%- asset %>" download="<%- asset.split('/').pop() %>"><%- asset.split('/').pop() %></a></li>
+              <% }) %>
+              <% } %>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+</section>
+<%- include('layout/footer') %>
+<script>
+  const nextModuleUrl = '<%- nextModuleUrl %>';
+</script>
+<script src="/js/videoProgress.js"></script>
+<script>
+  // Global variables
+  let currentCourse = '<%- course._id %>';
+  let currentVideo = '<%- module._id %>';
+  let videoDuration = <%- module.duration %>;
+  let player = null;
+  let tracker = null;
+
+  // Initialize Plyr player
+  function initPlayer() {
+    const videoPlayerEl = document.getElementById('player');
+
+    player = new Plyr(videoPlayerEl, {
+      controls: [
+        'play-large',
+        'play',
+        'progress',
+        'current-time',
+        'mute',
+        'volume',
+        'captions',
+        'settings',
+        'pip',
+        'airplay',
+        'fullscreen'
+      ]
+    });
+
+    // Initialize video progress tracker
+    tracker = new VideoProgressTracker();
+
+    // Initialize tracking when video metadata is loaded
+    player.on('loadedmetadata', () => {
+      console.log('Video metadata loaded, duration:', player.duration);
+      if (player.duration > 0) {
+        tracker.initializeTracking(currentCourse, currentVideo, player.duration, videoPlayerEl);
+        displayCourseProgress();
+      }
+    });
+
+    // If video is already loaded, initialize immediately
+    if (player.duration > 0) {
+      tracker.initializeTracking(currentCourse, currentVideo, player.duration, videoPlayerEl);
+      displayCourseProgress();
+    }
+  }
+
+  // Display course progress on page load
+  async function displayCourseProgress() {
+    try {
+      const progressData = await tracker.getCourseProgress(currentCourse);
+      if (progressData) {
+        updateCourseProgressUI(progressData);
+      }
+    } catch (error) {
+      console.error('Error loading course progress:', error);
+    }
+  }
+
+  // Function to update course progress UI
+  function updateCourseProgressUI(progressData) {
+    const {
+      courseProgress,
+      videoProgress
+    } = progressData;
+
+    // Update overall course progress
+    const progressBar = document.getElementById('course-progress-bar');
+    const progressText = document.getElementById('course-progress-text');
+
+    if (progressBar && courseProgress) {
+      progressBar.style.width = courseProgress.progressPercentage + '%';
+    }
+
+    // if (progressText && courseProgress) {
+    //   progressText.textContent = `${courseProgress.completedVideos} of ${courseProgress.totalVideos} videos completed (${courseProgress.progressPercentage}%)`;
+    // }
+
+    // Update individual video progress in the playlist
+    videoProgress.forEach(video => {
+      const videoItem = document.querySelector(`[data-video-id="${video.videoId}"]`);
+      if (videoItem) {
+        const progressPercentage = Math.round((video.watchedDuration / video.totalDuration) * 100);
+
+        // Add progress indicator
+        let progressIndicator = videoItem.querySelector('.video-progress-indicator');
+        if (progressIndicator) {
+          progressIndicator.innerHTML = `
+            <div class="mini-progress-bar">
+              <div class="mini-progress-fill" style="width: ${progressPercentage}%"></div>
+            </div>
+            <span class="mini-progress-text">${progressPercentage}%</span>
+          `;
+
+          // Mark as completed if applicable
+          if (video.isCompleted) {
+            videoItem.classList.add('completed');
+            // Add checkmark
+            if (!videoItem.querySelector('.completion-checkmark')) {
+              const checkmark = document.createElement('span');
+              checkmark.className = 'completion-checkmark';
+              checkmark.innerHTML = '✓';
+              progressIndicator.appendChild(checkmark);
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Initialize everything when DOM is loaded
+  document.addEventListener('DOMContentLoaded', function() {
+    initPlayer();
+  });
+
+  // Handle page unload to save progress
+  window.addEventListener('beforeunload', function() {
+    if (tracker) {
+      tracker.cleanup();
+    }
+  });
+</script>
+
+<style>
+  /* Video Progress Styles */
+  .course-progress-container {
+    margin: 15px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+  }
+
+  .course-progress-bar-container {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .course-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #28a745, #20c997);
+    transition: width 0.3s ease;
+    width: 0%;
+  }
+
+  .course-progress-text {
+    font-size: 14px;
+    color: #6c757d;
+    font-weight: 500;
+  }
+
+  .module-list li {
+    position: relative;
+    transition: all 0.2s ease;
+  }
+
+  .module-list li.completed {
+    background: rgba(40, 167, 69, 0.1);
+    border-left: 4px solid #28a745;
+  }
+
+  .module-list li.completed a {
+    opacity: 0.9;
+  }
+
+  .video-progress-indicator {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mini-progress-bar {
+    width: 40px;
+    height: 4px;
+    background: #e9ecef;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .mini-progress-fill {
+    height: 100%;
+    background: #28a745;
+    transition: width 0.3s ease;
+  }
+
+  .mini-progress-text {
+    font-size: 11px;
+    color: #6c757d;
+    min-width: 30px;
+    font-weight: 500;
+  }
+
+  .completion-checkmark {
+    color: #28a745;
+    font-weight: bold;
+    font-size: 14px;
+    margin-left: 5px;
+  }
+
+  /* Video progress indicator (floating) */
+  .video-progress-indicator {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    z-index: 1000;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    display: none;
+  }
+
+  .video-progress-indicator.show {
+    display: block;
+  }
+
+  .progress-bar {
+    width: 180px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: #28a745;
+    transition: width 0.3s ease;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    color: #e9ecef;
+  }
+
+  /* Completion toast */
+  .completion-toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #28a745;
+    color: white;
+    padding: 20px 30px;
+    border-radius: 12px;
+    z-index: 1001;
+    animation: fadeInOut 3s ease-in-out;
+    box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+  }
+
+  .toast-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .toast-icon {
+    font-size: 24px;
+  }
+
+  .toast-message {
+    font-weight: 500;
+    font-size: 16px;
+  }
+
+  @keyframes fadeInOut {
+
+    0%,
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.8);
+    }
+
+    10%,
+    90% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .video-progress-indicator {
+      top: 10px;
+      right: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+
+    .progress-bar {
+      width: 120px;
+      height: 4px;
+    }
+
+    .video-progress-indicator .progress-text {
+      font-size: 10px;
+    }
+  }
+</style>

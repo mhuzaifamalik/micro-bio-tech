@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Products - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card">
+          <div class="card-head">
+            <h5 class="theme-h5">Product Category</h5>
+            <button class="add-new-btn" data-bs-toggle="modal" data-bs-target="#product-category">Add New
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+          <div class="card-inner">
+            <table class="table dashboard-table product-table">
+              <thead>
+                <tr>
+                  <th>Id</th>
+                  <th>Name</th>
+                  <th>Image</th>
+                  <th>Category Path</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% categories.forEach(item => { %>
+                <tr>
+                  <td><%- item.id %></td>
+                  <td><%- item.name %></td>
+                  <td></td>
+                  <td><%- item.path %></td>
+                  <td>
+                    <a class="modify-item" href="/admin/edit-model/<%= item.id %>" title="Edit Color"><i class="fa-solid fa-pen-to-square"></i></a>
+                    <button class="delete-item" title="Delete Color"><i class="fa-solid fa-trash"></i></button>
+                  </td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div class="modal fade" id="product-category" tabindex="-1" aria-labelledby="product-category-Label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="product-category-Label">Product Category</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/api/product-category/new" method="POST">
+          <div class="modal-body">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Image</h6>
+                  <input name="image" class="d-none thumbnail-upload" type="hidden">
+                  <button class="full-with-btn" type="button" onclick="mediaLibrary(`[name='image']`,`image`,false)">Insert Image</button>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Title</h6>
+                  <input name="name" type="text" required>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Parent Category</h6>
+                  <select name="category">
+                    <option value="">Select Category</option>
+                    <% categories.forEach(item => { %>
+                    <option value="<%- item.id %>"><%- item.path %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+</body>
+
+</html>

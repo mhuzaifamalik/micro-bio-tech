@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard Quote Products - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h3 class="theme-h3 m-0">Quote Products</h3>
+          <a class="add-new-btn" href="javascript:;" role="button" data-bs-toggle="modal" data-bs-target="#modelvariationtype">Add New
+            <i class="fa-solid fa-plus"></i>
+          </a>
+        </div>
+        <div class="dashboard-card">
+          <h5 id="top-heading" class="theme-h5">Edit Quote Product (<%- quoteProduct.title %>)</h5>
+          <form action="/api/quoteproduct/edit" class="product-upload-form" method="POST">
+            <input type="hidden" name="id" value="<%- quoteProduct.id %>">
+            <div class="row g-4">
+              <div class="col-lg-6 col-12 panel">
+                <div class="card-inner h-100">
+                  <h6 class="card-inner-h6">Upload Thumbnail (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="image" class="d-none thumbnail-upload" type="hidden" id="product-image">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`#product-image`,`image`,false)'>
+                      Insert Image
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-6 col-12 panel">
+                <div class="card-inner h-100">
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Title</h6>
+                        <input name="title" type="text" value="<%- quoteProduct.title %>" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Description (Optional)</h6>
+                        <textarea id="product-description" name="description"></textarea>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Update Quote
+              Product</button>
+          </form>
+        </div>
+        <div class="dashboard-card mt-3">
+          <div class="card-head">
+            <h5 class="theme-h5">Product Steps</h5>
+            <a class="add-new-btn" role="button" data-bs-toggle="modal" data-bs-target="#new-product-step">Add New
+              <i class="fa-solid fa-plus"></i>
+            </a>
+          </div>
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="card-inner">
+                <ul class="nav quotation-steps-tabs" id="product-step-tab" role="tablist" aria-orientation="vertical">
+                  <% productSteps.map((item, index) => { %>
+                  <li class="nav-item">
+                    <button class="nav-link<%= index == 0 ? ' active' : '' %>" id="product-step-tab-<%- item.id %>" data-bs-toggle="pill" data-bs-target="#product-step-<%- item.id %>" type="button" role="tab" aria-controls="product-step-<%- item.id %>" aria-selected="true"><%- item.title %> <p class="text-muted"><%- item.adminNotes %></p></button>
+                  </li>
+                  <% }) %>
+                </ul>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="tab-content" id="product-step-tabContent">
+                <% productSteps.map((step, index) => { %>
+                <div class="tab-pane fade<%- index == 0 ? ' show active' : '' %>" id="product-step-<%- step.id %>" role="tabpanel" aria-labelledby="product-step-tab-<%- step.id %>" tabindex="0">
+                  <div class="card-inner">
+                    <div class="card-head">
+                      <h5 class="theme-h5"><%- step.title %></h5>
+                      <a class="add-new-btn product-step-item-target" href="javascript:;" data-id="<%- step.id %>" role="button" data-bs-toggle="modal" data-bs-target="#new-product-step-item"><i class="fa-solid fa-plus"></i></a>
+                    </div>
+                    <div class="row g-4 step-item-wrapper">
+                      <% step.itemList.map((item) => { %>
+                      <div class="col-lg-4 col-12">
+                        <div class="card-inner product-step-item text-center">
+                          <a href="javascript:;" class="modify-item edit-product-step-item-btn" data-id="<%- item.id %>" title="Edit <%- item.title %>" role="button" data-bs-toggle="modal" data-bs-target="#edit-product-step-item"><i class="fa-solid fa-pen-to-square"></i></a>
+                          <form class="dangerous-form" data-warning="Do You want to Delete <%- item.title %>" action="/api/quoteproductstepitem/delete" method="post">
+                            <input type="hidden" name="id" value="<%= item.id %>">
+                            <button class="delete-item" type="submit" title="Delete Item"><i class="fa-solid fa-trash"></i></button>
+                          </form>
+                          <% if(item.image !== null) { %>
+                          <img class="img-fluid prod-step-img mb-3" src="<%- item.mediaPath %>/<%- item.mediaName %>" alt="">
+                          <% } %>
+                          <h4 class="theme-h5 mb-3"><%- item.title %></h4>
+                          <%- item.description %>
+                        </div>
+                      </div>
+                      <% }) %>
+                    </div>
+                  </div>
+                </div>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/footer') %>
+  <div class="modal fade" id="new-product-step" tabindex="-1" aria-labelledby="new-product-step-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="new-product-step-label">Quote Product Step</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/api/quoteproductstep/new" method="POST">
+          <input type="hidden" name="product" value="<%- quoteProduct.id %>">
+          <div class="modal-body">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Title</h6>
+                  <input name="title" type="text" required>
+                </div>
+            </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Selection Type</h6>
+                  <select name="inputtype">
+                    <option value="radio">Single</option>
+                    <option value="checkbox">Multiple</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Description</h6>
+                  <textarea name="description" id="product-step-description"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Create Step</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="new-product-step-item" tabindex="-1" aria-labelledby="new-product-step-item-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="new-product-step-item-label">Quote Product Step Item</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/api/quoteproductstepitem/new" method="POST">
+          <input type="hidden" name="product" value="<%- quoteProduct.id %>">
+          <div class="modal-body">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card-inner h-100">
+                  <h6 class="card-inner-h6">Upload Image (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="image" class="d-none thumbnail-upload" type="hidden" id="step-item-image">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`#step-item-image`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Title</h6>
+                  <input name="title" type="text" required>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Product Step</h6>
+                  <select name="step" required>
+                    <% productSteps.map((item) => { %>
+                      <option value="<%- item.id %>"><%- item.title %> <%- item.adminNotes ? `| ${item.adminNotes}` : '' %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Product Target Step</h6>
+                  <select name="targetstep">
+                    <option value="">Select Target Step</option>
+                    <% productSteps.map((item) => { %>
+                      <option value="<%- item.id %>"><%- item.title %> <%- item.adminNotes ? `| ${item.adminNotes}` : '' %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Input Type</h6>
+                  <select name="inputtype">
+                    <option value="selection">Selection</option>
+                    <option value="user-input">User Input</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Description</h6>
+                  <textarea name="description" id="product-step-item-description"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Create Step</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="modal fade" id="edit-product-step-item" tabindex="-1" aria-labelledby="edit-product-step-item-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="edit-product-step-item-label">Edit Quote Product Step Item</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="/api/quoteproductstepitem/edit" method="POST">
+          <input type="hidden" name="id" value="">
+          <input type="hidden" name="product" value="<%- quoteProduct.id %>">
+          <div class="modal-body">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card-inner h-100">
+                  <h6 class="card-inner-h6">Upload Image (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="image" class="d-none thumbnail-upload" type="hidden" id="edit-step-item-image">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`#edit-step-item-image`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Title</h6>
+                  <input name="title" type="text" required>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Product Step</h6>
+                  <select name="step" required>
+                    <% productSteps.map((item) => { %>
+                      <option value="<%- item.id %>"><%- item.title %> <%- item.adminNotes ? `| ${item.adminNotes}` : '' %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Product Target Step</h6>
+                  <select name="targetstep">
+                    <option value="">Select Target Step</option>
+                    <% productSteps.map((item) => { %>
+                      <option value="<%- item.id %>"><%- item.title %> <%- item.adminNotes ? `| ${item.adminNotes}` : '' %></option>
+                    <% }) %>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Input Type</h6>
+                  <select name="inputtype">
+                    <option value="selection">Selection</option>
+                    <option value="user-input">User Input</option>
+                  </select>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="input-field">
+                  <h6 class="card-inner-h6">Description</h6>
+                  <textarea name="description" id="product-step-item-edit-description"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+  <script>
+    $(".product-step-item-target").click(function() {
+      const id = $(this).data('id').toString()
+      $('[name="step"]').val(id)
+    })
+  </script>
+  <script type="importmap">
+    {
+        "imports": {
+            "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.1.1/ckeditor5.js",
+            "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.1.1/"
+        }
+    }
+  </script>
+  <script type="module">
+    import {
+      ClassicEditor,
+      Paragraph,
+      Essentials,
+      List,
+      Font,
+      Link,
+      AutoLink
+    } from 'ckeditor5';
+    ClassicEditor
+      .create(document.querySelector('#product-description'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: `<%- quoteProduct.description %>`,
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`#product-description`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+    ClassicEditor
+      .create(document.querySelector('#product-step-description'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: ``,
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`#product-step-description`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+    ClassicEditor
+      .create(document.querySelector('#product-step-item-description'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: ``,
+      })
+      .then(editor => {
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`#product-step-item-description`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+    let editStepItemDescription
+    ClassicEditor
+      .create(document.querySelector('#product-step-item-edit-description'), {
+        fontColor: {
+          colors: [{
+              color: 'hsl(0, 0%, 100%)',
+              label: 'White'
+            },
+            {
+              color: 'hsl(43, 74%, 49%)',
+              label: 'Highlight'
+            }
+          ]
+        },
+        plugins: [Essentials, Paragraph, List],
+        toolbar: [
+          'undo', 'redo', '|', 'bulletedList', 'numberedList'
+        ],
+        initialData: ``,
+      })
+      .then(editor => {
+        editStepItemDescription = editor
+        editor.model.document.on('change:data', (evt, data) => {
+          $(`#product-step-item-edit-description`).val((editor.getData()));
+        });
+      })
+      .catch(error => {
+        console.error(error);
+      });
+    $(".edit-product-step-item-btn").click(async function() {
+      try {
+        $(".page-loader").css({
+          display: 'flex'
+        })
+        const id = $(this).data('id').toString()
+        const response = await fetch('/api/quoteproductstepitem/get', {
+          method: 'POST',
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            id
+          })
+        })
+        const {
+          success,
+          data,
+          error
+        } = await response.json()
+        $(".page-loader").hide()
+        if (success) {
+          $('#edit-product-step-item').find(`[name='id']`).val(data.id)
+          $('#edit-product-step-item').find(`[name='title']`).val(data.title)
+          $('#edit-product-step-item').find(`[name='step']`).val(data.step)
+          $('#edit-product-step-item').find(`[name='inputtype']`).val(data.inputtype)
+          if (data.image) {
+            $('#edit-product-step-item').find('#edit-step-item-image').val(JSON.stringify({
+              id: data.mediaId
+            }))
+            $('#edit-product-step-item').find(`.full-with-btn`).html(`<img class="img-fluid" src="/${data.mediaPath}/${data.mediaName}" />`)
+          }
+          if (data.description) {
+            editStepItemDescription.setData(data.description)
+          }
+          if (data.targetstep) {
+            $('#edit-product-step-item').find(`[name='targetstep']`).val(data.targetstep)
+          }
+          return
+        }
+        setTimeout(() => {
+          $(".modal").modal('hide')
+        }, 500);
+        alert(error, 'danger')
+      } catch (error) {
+        $(".page-loader").hide()
+        alert(error.message, 'danger')
+      }
+    })
+  </script>
+</body>
+
+</html>

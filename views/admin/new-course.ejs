@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+        <div class="dashboard-content">
+          <div class="dashboard-card">
+            <h5 id="top-heading" class="theme-h5">Add Course</h5>
+            <form action="/api/course/new" class="product-upload-form" method="POST" enctype="multipart/form-data">
+              <div class="row g-4">
+                <div class="col-12">
+                  <div class="card-inner">
+                    <h6 class="card-inner-h6">Upload thumbnail Image (JPG, PNG, WEBP)</h6>
+                    <div class="img-upload-wrapper">
+                      <input name="thumbnail" class="d-none image-upload" type="file" id="course-thumbnail"
+                        accept="image/*">
+                      <label class="full-with-btn" for="course-thumbnail">Insert Image</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="card-inner">
+                    <div class="row g-4">
+                      <div class="col-12">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">Title</h6>
+                          <input name="title" type="text" value="" required>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">Price</h6>
+                          <input name="price" type="number" value="0" required>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">subtitle</h6>
+                          <input name="subtitle" type="text" value="0" required>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">Language</h6>
+                          <select name="language" required>
+                              <option value="English">English</option>
+                              <option value="French">French</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div class="col-6">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">Discount</h6>
+                          <input name="discount" type="number" value="0" required>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">Short Description (Optional)</h6>
+                          <textarea name="shortDescription"></textarea>
+                        </div>
+                      </div>
+                      <div class="col-12">
+                        <div class="input-field">
+                          <h6 class="card-inner-h6">Description (Optional)</h6>
+                          <textarea name="description"></textarea>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Add Course</button>
+            </form>
+          </div>
+        </div>
+    </div>
+  </main>
+  <%- include('./includes/model-section-modal') %>
+    <%- include('./includes/footer') %>
+      <%- include('./includes/media-library') %>
+        <%- include('./includes/script-links') %>
+          <script type="importmap">
+    {
+        "imports": {
+            "ckeditor5": "https://cdn.ckeditor.com/ckeditor5/43.1.1/ckeditor5.js",
+            "ckeditor5/": "https://cdn.ckeditor.com/ckeditor5/43.1.1/"
+        }
+    }
+  </script>
+          <script type="module">
+            import {
+              ClassicEditor,
+              Paragraph,
+              Essentials,
+              List,
+              Font,
+              Link,
+              AutoLink
+            } from 'ckeditor5';
+            ClassicEditor
+              .create(document.querySelector('[name="description"]'), {
+                fontColor: {
+                  colors: [{
+                    color: 'hsl(0, 0%, 100%)',
+                    label: 'White'
+                  },
+                  {
+                    color: 'hsl(43, 74%, 49%)',
+                    label: 'Highlight'
+                  }
+                  ]
+                },
+                plugins: [Essentials, Paragraph, List],
+                toolbar: [
+                  'undo', 'redo', '|', 'bulletedList', 'numberedList'
+                ],
+                initialData: ``,
+              })
+              .then(editor => {
+                editor.model.document.on('change:data', (evt, data) => {
+                  $(`[name="description"]`).val((editor.getData()));
+                });
+              })
+              .catch(error => {
+                console.error(error);
+              });
+            ClassicEditor
+              .create(document.querySelector('[name="shortDescription"]'), {
+                fontColor: {
+                  colors: [{
+                    color: 'hsl(0, 0%, 100%)',
+                    label: 'White'
+                  },
+                  {
+                    color: 'hsl(43, 74%, 49%)',
+                    label: 'Highlight'
+                  }
+                  ]
+                },
+                plugins: [Essentials, Paragraph, List],
+                toolbar: [
+                  'undo', 'redo', '|', 'bulletedList', 'numberedList'
+                ],
+                initialData: ``,
+              })
+              .then(editor => {
+                editor.model.document.on('change:data', (evt, data) => {
+                  $(`[name="shortDescription"]`).val((editor.getData()));
+                });
+              })
+              .catch(error => {
+                console.error(error);
+              });
+          </script>
+</body>
+
+</html>

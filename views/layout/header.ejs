@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <!-- Required Meta Tags -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="index, follow" />
+  <meta name="robots" content="index, follow, noarchive" />
+  <meta name="msvalidate.01" content="00A46966BAB220BB0E8E03FAD63C9929" />
+  <meta name="google-site-verification" content="cwDKn5SHuDiqZ63fffOz_h9oX9Y3Kd28icQK1z5VcH4" />
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+  
+  <!-- Title -->
+<title><%= metaTitle %></title>
+<meta name="description" content="<%= metaDescription %>">
+  <!-- Favicon -->
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+
+  <!-- CSS Files -->
+  <link href="/css/animate.css" rel="stylesheet">
+  <link href="/css/bootstrap.css" rel="stylesheet">
+  <link href="/css/custom.css" rel="stylesheet">
+  <link href="/css/wp-custom.css" rel="stylesheet">
+  <link href="/css/fancybox.css" rel="stylesheet">
+  <link href="/css/slicknav.css" rel="stylesheet">
+  <link href="/css/plyr.css" rel="stylesheet">
+  <link href="/slick/slick.css" rel="stylesheet" type="text/css">
+  <link href="/slick/slick-theme.css" rel="stylesheet" type="text/css">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" 
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" 
+        integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" 
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+ 
+
+  <!-- Injected SEO Tags (EJS) -->
+  <%- typeof seoTags !== 'undefined' ? seoTags : '' %>
+
+
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-4432KX9X54"></script>
+
+
+  <script>
+  
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+    gtag('config', 'G-4432KX9X54');
+  </script>
+
+  <!-- Google Tag Manager -->
+  <script>
+    (function(w,d,s,l,i){
+      w[l]=w[l]||[];
+      w[l].push({'gtm.start': new Date().getTime(), event:'gtm.js'});
+      var f=d.getElementsByTagName(s)[0],
+          j=d.createElement(s),
+          dl=l!='dataLayer'?'&l='+l:'';
+      j.async=true;
+      j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+      f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-PVFNSD4R');
+  </script>
+<!-- End Google Tag Manager -->
+  <style>
+    /* Hamburger Button */
+    .hamburger {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      width: 30px;
+      height: 25px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 15px;
+      z-index: 10;
+    }
+
+    .hamburger span {
+      width: 100%;
+      height: 3px;
+      background: #fff;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(45deg) translate(8px, 8px);
+    }
+
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(-45deg) translate(8px, -8px);
+    }
+
+    /* Mobile Menu Overlay */
+    .mobile-menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 99999;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .mobile-menu-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .mobile-menu-content {
+      position: absolute;
+      top: 0;
+      right: -100%;
+      width: 80%;
+      max-width: 300px;
+      height: 100%;
+      background: #fff;
+      padding: 60px 30px 30px;
+      transition: right 0.3s ease;
+      overflow-y: auto;
+    }
+
+    .mobile-menu-overlay.active .mobile-menu-content {
+      right: 0;
+    }
+
+    .close-menu {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #333;
+      padding: 5px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mobile-nav {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .mobile-nav li {
+      margin-bottom: 20px;
+    }
+
+    .mobile-nav li a {
+      display: block;
+      padding: 10px 0;
+      color: #333;
+      text-decoration: none;
+      font-size: 18px;
+      font-weight: 500;
+      transition: color 0.3s ease;
+      border-bottom: 1px solid #eee;
+    }
+
+    .mobile-nav li a:hover {
+      color: #007bff;
+    }
+
+    /* Prevent body scroll when menu is open */
+    body.menu-open {
+      overflow: hidden;
+    }
+
+    /* Hide hamburger on desktop */
+    @media (min-width: 768px) {
+      .hamburger {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+      <!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PVFNSD4R"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+  <!-- header Starts -->
+  <header>
+    <div class="top-sec wow fadeInDown" data-wow-duration="2s" style="visibility: visible; animation-duration: 2s; animation-name: fadeInDown;">
+      <div class="container">
+        <div class="row">
+          <div class="col-md-2 offset-md-10">
+            <div class="globe">
+              <div class="translate">
+                <div class="gtranslate_wrapper"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="menuSec wow fadeInDown" data-wow-duration="2s" style="visibility: visible; animation-duration: 2s; animation-name: fadeInDown;">
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-md-2 col-lg-3 col-sm-6 col-6">
+            <div class="header-logo">
+              <a href="/">
+                <img src="/images/logo.png" alt="img">
+              </a>
+            </div>
+          </div>
+          <div class="col-md-7 col-lg-7 d-none d-md-block">
+            <ul id="menu">
+              <li>
+                <a href="/our-courses">Our Courses</a>
+              </li>
+              <li>
+                <a href="/our-clients">Our Clients</a>
+              </li>
+              <li>
+                <a href="/about-us">About Us</a>
+              </li>
+              <li>
+                <a href="/contact-us">Contact Us</a>
+              </li>
+            </ul>
+          </div>
+          <div class="col-md-3 col-lg-2 col-sm-6 col-6 text-right d-flex justify-content-end align-items-center">
+            <div class="top-btn">
+             <% if (typeof user === 'undefined' || !user) { %>
+  <a href="/login" class="btn10">Login</a>
+<% } else { %>
+  <a class="btn10"><%- user.firstName %></a>
+  <div class="drp">
+    <ul>
+      <% if(user.role === 'admin') { %>
+      <li>
+        <a href="/admin">Dashboard</a>
+      </li>
+      <% } %>
+      <li>
+        <a href="/profile">View Courses</a>
+      </li>
+      <li>
+        <a href="/api/auth/logout">Log Out</a>
+      </li>
+    </ul>
+  </div>
+<% } %>
+            </div>
+            <!-- Hamburger Menu Button -->
+            <button class="hamburger d-md-none" type="button" id="hamburgerBtn" aria-label="Toggle navigation">
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="mobile-menu-overlay" id="mobileMenuOverlay">
+      <div class="mobile-menu-content">
+        <button class="close-menu" id="closeMenuBtn" aria-label="Close menu">
+          <i class="fas fa-times"></i>
+        </button>
+        <ul class="mobile-nav">
+          <li>
+            <a href="/Courses">Our Courses</a>
+          </li>
+          <li>
+            <a href="/our-clients">Our Clients</a>
+          </li>
+          <li>
+            <a href="/about-us">About Us</a>
+          </li>
+          <li>
+            <a href="/Contact-us">Contact Us</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </header>
+  <!-- header Ends -->
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const hamburger = document.getElementById('hamburgerBtn');
+      const overlay = document.getElementById('mobileMenuOverlay');
+      const closeBtn = document.getElementById('closeMenuBtn');
+      const body = document.body;
+
+      if (!hamburger || !overlay || !closeBtn) return;
+
+      function openMenu() {
+        overlay.classList.add('active');
+        hamburger.classList.add('active');
+        body.classList.add('menu-open');
+      }
+
+      function closeMenu() {
+        overlay.classList.remove('active');
+        hamburger.classList.remove('active');
+        body.classList.remove('menu-open');
+      }
+
+      hamburger.addEventListener('click', openMenu);
+      closeBtn.addEventListener('click', closeMenu);
+
+      // Close when clicking outside
+      overlay.addEventListener('click', function(e) {
+        if (e.target === overlay) {
+          closeMenu();
+        }
+      });
+
+      // Close when clicking links
+      const mobileLinks = overlay.querySelectorAll('.mobile-nav a');
+      mobileLinks.forEach(link => {
+        link.addEventListener('click', closeMenu);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title> Dashboard - Micro Bio Tech </title>
+  <meta charset="UTF-8">
+  <meta name="keywords" content="HTML, CSS, JavaScript">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="/images/favicon.png" type="image/x-icon">
+  <%- include('./includes/css-links') %>
+</head>
+
+<body>
+  <main>
+    <div class="dashboard-wrapper">
+      <%- include('./includes/sidebar') %>
+      <div class="dashboard-content">
+        <div class="dashboard-card">
+          <h5 id="top-heading" class="theme-h5">Add Collection</h5>
+          <form action="/api/collection/new" class="product-upload-form" method="POST">
+            <div class="row g-4">
+              <div class="col-12">
+                <div class="card-inner">
+                  <h6 class="card-inner-h6">Upload Collection Image (JPG, PNG, WEBP)</h6>
+                  <div class="img-upload-wrapper">
+                    <input name="image" class="d-none thumbnail-upload" type="hidden" id="brand-image">
+                    <button class="full-with-btn" type="button" onclick='mediaLibrary(`#brand-image`,`image`,false)'>Insert Image</button>
+                  </div>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="card-inner">
+                  <div class="row g-4">
+                    <div class="col-12">
+                      <div class="input-field">
+                        <h6 class="card-inner-h6">Name</h6>
+                        <input name="name" type="text" value="" required>
+                      </div>
+                    </div>
+                    <div class="col-12">
+                      <div class="card-inner">
+                        <input type="hidden" name="products" id="products-val-json" value="[]">
+                        <table class="table dashboard-table">
+                          <thead>
+                            <tr>
+                              <th></th>
+                              <th>Id</th>
+                              <th>Media</th>
+                              <th>Name <input class="search-products" type="text" placeholder="search..."></th>
+                              <th>Category</th>
+                              <th>Price</th>
+                            </tr>
+                          </thead>
+                          <tbody id="products-wrapper">
+                            <% products.forEach(item => { %>
+                            <tr>
+                              <td>
+                                <input onchange="productCheckbox(this)" value="<%-item.id%>" type="checkbox" id="product-<%- item.id %>">
+                              </td>
+                              <td><label class="input-label" for="product-<%- item.id %>"><%- item.id %></label></td>
+                              <td><label class="input-label" for="product-<%- item.id %>"><%- item.media_path ? `<img style="width: 150px; height: 150px; object-fit: contain;" class="img-fluid" src="/${item.media_path}/${item.media_name}" />` : '' %></label></td>
+                              <td><label class="input-label" for="product-<%- item.id %>"><%- item.name %></label></td>
+                              <td><label class="input-label" for="product-<%- item.id %>"><%- item.category_name %></label></td>
+                              <td><span class="price">$<%- item.price.toFixed(2) %></span></td>
+                            </tr>
+                            <% }) %>
+                          </tbody>
+                        </table>
+                        <% let pageCount = Math.ceil(totalProducts / limit); %>
+                        <% if (pageCount > 1) { %>
+                        <ul class="pagination">
+                          <% let dotsExist = false; %>
+
+                          <% for (let i = 1; i <= pageCount; i++) { %>
+                          <% if (i <= 3 || i === pageCount || Math.abs(i - currentPage) <= 2) { %>
+                          <% dotsExist = false; %>
+                          <li>
+                            <button type="button" onclick="paginateProducts('<%- i %>')" class="page-link<%= i == currentPage ? ' active' : '' %>">
+                              <%- i %>
+                            </button>
+                          </li>
+                          <% } else if (!dotsExist) { %>
+                          <% dotsExist = true; %>
+                          <li><i class="fa-solid fa-ellipsis"></i></li>
+                          <% } %>
+                          <% } %>
+                        </ul>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="theme-btn submit-product-form mt-3 ms-auto">Add Brand</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+  <%- include('./includes/model-section-modal') %>
+  <%- include('./includes/footer') %>
+  <%- include('./includes/media-library') %>
+  <%- include('./includes/script-links') %>
+  <script>
+    const wrapProducts = async ({
+      page = 1,
+      limit = 10
+    }) => {
+      const search = $(".search-products").val()
+      const response = await fetch('/api/product/fetch', {
+        method: 'POST',
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          search,
+          page,
+          limit
+        })
+      })
+      const result = await response.json()
+      console.log('result', result)
+      const {
+        products,
+        totalProducts,
+        currentPage
+      } = result.products
+      const productsJson = JSON.parse($("#products-val-json").val())
+      const productHtml = products.map(item => {
+        const checked = productsJson.indexOf(item.id.toString()) !== -1
+        return `<tr>
+        <td>
+          <input type="checkbox" onchange="productCheckbox(this)" value="${item.id}" id="product-${item.id}" ${checked ? 'checked' : ''}>
+        </td>
+        <td><label class="input-label" for="product-${item.id}">${item.id}</label></td>
+        <td><label class="input-label" for="product-${item.id}">${item.media_path ? `<img style="width: 150px; height: 150px; object-fit: contain;" class="img-fluid" src="/${item.media_path}/${item.media_name}" />` : ''}</label></td>
+        <td><label class="input-label" for="product-${item.id}">${item.name}</label></td>
+        <td><label class="input-label" for="product-${item.id}">${item.category_name ? item.category_name : ''}</label></td>
+        <td><span class="price">$${item.price.toFixed(2)}</span></td>
+      </tr>`
+      })
+      $("#products-wrapper").html(productHtml)
+      let pageCount = Math.ceil(totalProducts / limit);
+      var paginationHtml = ''
+      if (pageCount > 1) {
+        let dotsExist = false;
+        for (let i = 1; i <= pageCount; i++) {
+          if (i <= 3 || i === pageCount || Math.abs(i - currentPage) <= 2) {
+            dotsExist = false;
+            paginationHtml += `<li>
+              <button type="button" onClick="paginateProducts('${i}')" class="page-link${ i == currentPage ? ' active' : '' }">${i}</button> 
+            </li>`
+          } else if (!dotsExist) {
+            dotsExist = true;
+            paginationHtml += `<li> <i class = "fa-solid fa-ellipsis" > </i></li>`
+          }
+        }
+      }
+      $(".pagination").html(paginationHtml)
+    }
+    $(".search-products").keyup(wrapProducts)
+    const paginateProducts = (page) => wrapProducts({
+      page
+    })
+    const productCheckbox = (inp) => {
+      const val = $(inp).val()
+      const checked = $(inp).prop('checked')
+      const productsJson = JSON.parse($("#products-val-json").val())
+      const index = productsJson.indexOf(val)
+      if (checked) {
+        if (index === -1) {
+          productsJson.push(val)
+        }
+      } else if (index !== -1) {
+        productsJson.splice(index, 1)
+      }
+      console.log('productsJson', productsJson)
+      $("#products-val-json").val(JSON.stringify(productsJson))
+    }
+  </script>
+</body>
+
+</html>

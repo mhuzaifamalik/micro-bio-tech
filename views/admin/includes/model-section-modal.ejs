@@ -1,0 +1,59 @@
+<div class="modal fade" id="modelSectionModal" tabindex="-1" aria-labelledby="modelSectionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="modelSectionModalLabel">Model Section</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form class="add-section-model">
+        <div class="modal-body">
+          <div class="row g-4">
+            <div class="col-12">
+              <div class="card-inner">
+                <h6 class="card-inner-h6">Section Image (JPG, PNG, WEBP)</h6>
+                <div class="img-upload-wrapper">
+                  <input name="sectionImage" class="d-none thumbnail-upload" type="hidden" id="product-banner">
+                  <button class="full-with-btn" type="button" onclick='mediaLibrary(`#modelSectionModal [name="sectionImage"]`,`image`,false)'>Insert Image</button>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Title</h6>
+                <input name="title" type="text" required>
+              </div>
+            </div>
+            <div class="col-lg-8 col-12">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Subtitle</h6>
+                <input name="subtitle" type="text" required>
+              </div>
+            </div>
+            <div class="col-lg-4 col-12">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Price (Optional)</h6>
+                <input name="price" type="number" required>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Additonal Text</h6>
+                <input name="additionalText" type="text">
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="input-field">
+                <h6 class="card-inner-h6">Description</h6>
+                <textarea name="description" type="text"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Add Section</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

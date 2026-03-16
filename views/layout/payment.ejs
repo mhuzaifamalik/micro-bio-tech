@@ -1,0 +1,216 @@
+<div class="modal fade" id="purchaseModal" tabindex="-1" aria-labelledby="purchaseModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="purchaseModalLabel">Purchase Course</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Dynamic course details will be set here -->
+        <div class="course-card">
+          <div class="thumbnail">
+            <img id="modal-course-thumbnail" src="" alt="">
+          </div>
+          <div class="info">
+            <h5 id="modal-course-title"></h5>
+            <hr>
+            <ul class="course-attributes">
+              <li>
+                <span class="icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+                <span><span id="modal-course-modules"></span> Modules</span>
+              </li>
+              <!-- <li>
+                <span class="icon"><i class="fa-solid fa-clock"></i></span>
+                <span><span id="modal-course-hours"></span> Hours</span>
+              </li> -->
+              <li>
+                <span class="icon"><i class="fa-solid fa-money-bill-wave"></i></span>
+                <span id="modal-course-price"></span>
+              </li>
+            </ul>
+            <p class="mt-3 mb-2">
+              <a data-bs-toggle="collapse" href="#courseDetail" role="button" aria-expanded="false" aria-controls="courseDetail">
+                View Description
+              </a>
+            </p>
+            <div class="collapse" id="courseDetail">
+              
+            </div>
+            <div class="row g-4 mt-3">
+              <div class="col-12">
+                <div class="form-group">
+                  <label class="mb-3">Card Details</label>
+                  <div id="card-element"></div>
+                  <div id="card-errors" role="alert"></div>
+                </div>
+              </div>
+              <div class="col-12">
+                <p class="text-muted">
+                  Course will be valid for 90 days from the date of purchase. You can access all modules and resources during this period. After 90 daysdoors, you will need to renew your access.
+                </p>
+              </div>
+              <div class="col-12">
+                <form id="payment-form">
+                  <input type="hidden" value="" id="courseId">
+                  <button type="submit" class="btn btn-secondary" id="submit-button">
+                    <span id="button-text">Pay $<span id="modal-course-pay"></span></span>
+                    <span id="button-spinner" class="d-none">Processing...</span>
+                  </button>
+                </form>
+              </div>
+              <div class="col-12">
+                <div id="payment-result" class="hidden"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    let country = 'asd';
+  // Set course details in modal on purchase button click
+  // document.querySelectorAll('.purchase-btn').forEach(function(btn) {
+  $('.purchase-btn').on('click', function() {
+    document.getElementById('modal-course-title').textContent = $(this).attr('data-title');
+    document.getElementById('modal-course-thumbnail').src = $(this).attr('data-thumbnail');
+    document.getElementById('modal-course-modules').textContent = $(this).attr('data-modules');
+    document.getElementById('courseDetail').innerHTML = $(this).attr('data-description');
+    // document.getElementById('modal-course-hours').textContent = $(this).attr('data-hours');
+    document.getElementById('modal-course-price').textContent = `$${$(this).attr('data-price')} + $${Number($(this).attr('data-tax')).toFixed(2)} Tax`;
+    document.getElementById('courseId').value = $(this).attr('data-id');
+    document.getElementById('modal-course-pay').textContent = (Number($(this).attr('data-price')) + Number($(this).attr('data-tax'))).toFixed(2);
+    // Optionally, store courseId for payment processing
+    document.getElementById('submit-button').setAttribute('data-course-id', $(this).attr('data-id'));
+    initializePayment($(this).attr('data-id'));
+    country = $(this).attr('data-country');
+  });
+  // });
+</script>
+<script>
+    let paymentIntentClientSecret;
+    const form = document.getElementById('payment-form');
+    const submitButton = document.getElementById('submit-button');
+    const paymentResult = document.getElementById('payment-result');
+    const buttonText = document.getElementById('button-text');
+    const buttonSpinner = document.getElementById('button-spinner');
+    let stripe;
+    if("<%- user.country %>" == "US"){
+        stripe = Stripe('pk_live_51RC7oHP8LdlY9KQO7pr0VBtZ032VUJFzx5xG3OGhHYLOFiyzetWaOmgrW4KFDmIMCoCSg1wv37YTGfKA28Wq2lQi00wsyErHQ8');
+    } else{
+        stripe = Stripe('pk_live_51RC6h61IopeDDtU1kIkwcmGMb4xZYwx5idWlEsAtrEpD7jFjnZ5xuq2xBWQyyqArT05KFjvQ3Nf9FRbuOHQstoVs00ZCriyvSx');
+    }
+    const elements = stripe.elements();
+    const card = elements.create('card', {
+        style: {
+            base: {
+                fontSize: '16px',
+                color: '#32325d',
+                '::placeholder': {
+                    color: '#aab7c4',
+                },
+            },
+            invalid: {
+                color: '#fa755a',
+            },
+        },
+    });
+    card.mount('#card-element');
+
+    async function initializePayment(courseId) {
+        try {
+            const response = await fetch('/api/payment/create-payment-intent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer <%- user.token %>`
+                },
+                body: JSON.stringify({
+                    courseId,
+                    userId: '<%- user.id %>'
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to initialize payment');
+
+            const {
+                clientSecret,
+                token
+            } = await response.json();
+            paymentIntentClientSecret = clientSecret;
+            form.dataset.token = token; // Store token in form data
+
+        } catch (error) {
+            console.error('Initialization error:', error);
+            showError('Failed to initialize payment. Please refresh the page.');
+        }
+    }
+
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        setLoading(true);
+
+        try {
+            const {
+                paymentIntent,
+                error
+            } = await stripe.confirmCardPayment(
+                paymentIntentClientSecret, {
+                payment_method: {
+                    card: card,
+                    billing_details: {
+                        name: '<%- user.firstName %> <%- user.lastName %>', // Use user's name from session
+                    }
+                }
+            });
+
+            if (error) throw error;
+
+            // Verify payment with backend
+            const verificationResponse = await fetch('/api/payment/confirm-payment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    token: form.dataset.token,
+                    paymentIntentId: paymentIntent.id
+                })
+            });
+
+            if (!verificationResponse.ok) throw new Error('Payment verification failed');
+
+            // Success!
+            showSuccess('Payment successful! Redirecting...');
+            setTimeout(() => {
+                window.location.href = '/profile?payment=success';
+            }, 2000);
+
+        } catch (error) {
+            console.error('Payment error:', error);
+            showError(error.message || 'Payment failed. Please try again.');
+            setLoading(false);
+        }
+    });
+
+    function setLoading(isLoading) {
+        submitButton.disabled = isLoading;
+        buttonText.classList.toggle('d-none', isLoading);
+        buttonSpinner.classList.toggle('d-none', !isLoading);
+    }
+
+    function showError(message) {
+        paymentResult.textContent = message;
+        paymentResult.className = 'alert alert-danger';
+        paymentResult.classList.remove('d-none');
+    }
+
+    function showSuccess(message) {
+        paymentResult.textContent = message;
+        paymentResult.className = 'alert alert-success';
+        paymentResult.classList.remove('d-none');
+    }
+</script>

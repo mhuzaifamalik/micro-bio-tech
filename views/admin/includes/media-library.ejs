@@ -1,0 +1,25 @@
+<div class="modal fade" id="mediaLibrary" tabindex="-1" aria-labelledby="mediaLibraryLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h1 class="modal-title fs-5" id="mediaLibraryLabel">Media Library</h1>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="input-field">
+          <input type="hidden" class="targetelem">
+          <h6 class="card-inner-h6">Add Files</h6>
+          <input id="upload-media" multiple class="form-control" type="file" accept="image/jpeg, image/png, image/webp, application/pdf" required="">
+        </div>
+        <div class="media-wrapper">
+          <img class="loader-img" src="/images/loader.svg" alt="">
+          <div id="media-wrapper" class="row mt-3 g-4"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="add-media-file btn btn-primary">Proceed</button>
+      </div>
+    </div>
+  </div>
+</div>
